@@ -10,7 +10,7 @@ services:
       - AUTH_USERNAME=${AUTH_USERNAME}
       - AUTH_PASSWORD=${AUTH_PASSWORD}
       - BOOKS_DIR=/data/books
-      - DB_PATH=/data/db/db.sqlite
+      - DATABASE_URL=${DATABASE_URL}
       - CLAMAV_HOST=clamav
       - CLAMAV_PORT=3310
       - REDIS_URL=redis://redis:6379
@@ -21,7 +21,6 @@ services:
       - BODY_SIZE_LIMIT=10153540
     volumes:
       - /home/luke/data/books:/data/books
-      - ./data/db:/data/db
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.bookdrop.rule=Host(`${DOMAIN}`)"

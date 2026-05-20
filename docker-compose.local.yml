@@ -9,7 +9,7 @@ services:
       - AUTH_USERNAME=${AUTH_USERNAME}
       - AUTH_PASSWORD=${AUTH_PASSWORD}
       - BOOKS_DIR=/data/books
-      - DB_PATH=/data/db/db.sqlite
+      - DATABASE_URL=${DATABASE_URL}
       - CLAMAV_HOST=clamav
       - CLAMAV_PORT=3310
       - REDIS_URL=redis://redis:6379
@@ -19,7 +19,6 @@ services:
       - NODE_ENV=production
     volumes:
       - bookdrop_books:/data/books
-      - bookdrop_db:/data/db
     depends_on:
       redis:
         condition: service_started
@@ -41,6 +40,8 @@ services:
     image: clamav/clamav:latest
     container_name: bookdrop-clamav
     restart: unless-stopped
+    ports:
+      - "3310:3310"
     volumes:
       - clamav_db:/var/lib/clamav
     healthcheck:
@@ -54,8 +55,6 @@ services:
 
 volumes:
   bookdrop_books:
-    driver: local
-  bookdrop_db:
     driver: local
   redis_data:
     driver: local

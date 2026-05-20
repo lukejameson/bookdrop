@@ -3,7 +3,7 @@ import { validateSession } from '$lib/server/auth/session';
 
 export async function createContext(event: RequestEvent) {
 	const sessionId = event.cookies.get('session_id');
-	const user = sessionId ? validateSession(sessionId) : null;
+	const user = sessionId ? await validateSession(sessionId) : null;
 	return { user };
 }
 

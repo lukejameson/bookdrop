@@ -20,18 +20,17 @@ export const POST: RequestHandler = async ({ request }) => {
 	await fs.writeFile(tempPath, buffer);
 
 	const id = crypto.randomUUID();
-	const now = new Date().toISOString();
 
-	db.insert(books).values({
+	await db.insert(books).values({
 		id,
 		filename: file.name,
 		storedPath: '',
 		format: file.type || null,
 		size: buffer.length,
 		source: 'upload',
-		uploadedAt: now,
+		uploadedAt: new Date(),
 		metadataStatus: 'pending'
-	}).run();
+	});
 
 	const job = await bookQueue.add('process-upload', {
 		bookId: id,

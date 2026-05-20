@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Plan — BookDrop Z-Library Search</title>
+<title>Plan — BookDrop Z-Library Removal</title>
 <style>
   :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
           --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
@@ -42,80 +42,88 @@
 
 <!-- HEADER -->
 <header>
-  <h1>&#x1F4CB; Plan — BookDrop Z-Library Search</h1>
-  <!-- STATUS: complete -->
-  <p class="meta">Generated: 2026-05-18 &middot; Status: <span class="badge badge-done">complete</span></p>
+  <h1>&#x1F4CB; Plan — BookDrop Z-Library Removal</h1>
+  <!-- STATUS: done -->
+  <p class="meta">Generated: 2026-05-20 &middot; Status: <span class="badge badge-done">complete</span></p>
 </header>
 
 <!-- GOAL -->
-<div class="goal">Add a Z-Library search system to BookDrop using HTML scraping. Authenticate with stored credentials, search books with format/language filters, display results on a dedicated page, and allow one-click or detail-view download into the local library with full metadata enrichment.</div>
+<div class="goal">Completely remove all Z-Library integration code from BookDrop — server, client, routes, components, tRPC router, queue worker, and environment variables.</div>
 
 <!-- PHASES -->
 <!-- PHASE: 1 (status: done) -->
 <div class="phase">
-  <h2>Phase 1: Backend Z-Library Client + Auth <span class="badge badge-done">done</span></h2>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Add cheerio dependency for HTML scraping</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Add ZLIBRARY_EMAIL, ZLIBRARY_PASSWORD, ZLIBRARY_DOMAIN to env schema</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Create Z-Library client module (login, cookie jar, search scraper)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Implement search scraper (parse &lt;z-bookcard&gt; elements from /s/ results)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Implement book detail fetcher (parse /book/{id} for download URL + metadata)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Add tRPC router endpoints (zlibrary.search, zlibrary.getBook, zlibrary.queueDownload)</label></div>
+  <h2>Phase 1: Remove Z-Library Server Module <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/lib/server/zlibrary/client.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/lib/server/zlibrary/index.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/lib/server/zlibrary/types.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove zlibrary directory if empty</label></div>
 </div>
 
 <!-- PHASE: 2 (status: done) -->
 <div class="phase">
-  <h2>Phase 2: Frontend Search Results Page <span class="badge badge-done">done</span></h2>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Create /search route with search input and results grid</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Build ZLibraryBookCard component (title, author, cover, format badge, size, quick download)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Build format/language filter bar (PDF, EPUB, MOBI, etc.)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Build ZLibraryBookDetailSheet (full metadata, cover, description, download button)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Wire quick download to queue a background download job</label></div>
+  <h2>Phase 2: Remove Z-Library UI Components <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/lib/components/ZLibraryBookCard.svelte</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/lib/components/ZLibraryBookDetailSheet.svelte</label></div>
 </div>
 
 <!-- PHASE: 3 (status: done) -->
 <div class="phase">
-  <h2>Phase 3: Download Job + Integration <span class="badge badge-done">done</span></h2>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Create new BullMQ job type 'zlib-download' in worker</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Download file from Z-Library direct URL to temp path (authenticated cookies)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Chain to existing 'process-upload' job (reuse validation, metadata, enrichment)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Show toast/poll UX for queued downloads</label></div>
+  <h2>Phase 3: Remove Search Page and Route <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Delete src/routes/search/+page.svelte</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove /search link from src/routes/+page.svelte</label></div>
 </div>
 
 <!-- PHASE: 4 (status: done) -->
 <div class="phase">
-  <h2>Phase 4: Polish &amp; Navigation <span class="badge badge-done">done</span></h2>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Add "Search Z-Library" button to library page</label></div>
-  <div class="task-row"><input type="checkbox" disabled><label>Show download quota / account status in UI (needs live profile page scraping)</label></div>
-  <div class="task-row done"><input type="checkbox" checked disabled><label>Type-check and test end-to-end flow</label></div>
+  <h2>Phase 4: Purge Z-Library from tRPC and Server Routes <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove zlibrary router from src/lib/server/trpc/router.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove zlibrary router from src/routes/api/trpc/[...path]/+server.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove ZLIBRARY_ENABLED guard and imports from tRPC server</label></div>
+</div>
+
+<!-- PHASE: 5 (status: done) -->
+<div class="phase">
+  <h2>Phase 5: Remove Z-Library from Queue Worker <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove zlib-download job handler from src/hooks.server.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove getZLibrary() and Z-Library lazy import from hooks.server.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove handleZlibDownload function and related imports</label></div>
+</div>
+
+<!-- PHASE: 6 (status: done) -->
+<div class="phase">
+  <h2>Phase 6: Remove Z-Library from Layout Data <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove zlibraryEnabled from src/routes/+layout.server.ts return data</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove $page.data.zlibraryEnabled usage from src/routes/+page.svelte</label></div>
+</div>
+
+<!-- PHASE: 7 (status: done) -->
+<div class="phase">
+  <h2>Phase 7: Clean Up Environment and Config <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Remove all ZLIBRARY_* variables from .env</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify no Z-Library references remain in codebase</label></div>
+</div>
+
+<!-- PHASE: 8 (status: done) -->
+<div class="phase">
+  <h2>Phase 8: Build Verification <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run build and fix any errors</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm test if available</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify no stale .svelte-kit references</label></div>
 </div>
 
 <!-- NOTES -->
 <div class="notes-box">
   <h3>&#x1F4DD; Notes</h3>
   <ul>
-    <li>Z-Library domain: z-library.sk (may change, configurable via env)</li>
-    <li>Login: POST /rpc.php with email+password → cookies (remix_userid, remix_userkey)</li>
-    <li>Search: GET /s/{query}?languages[]=en&amp;extensions[]=PDF&amp;page=1 → HTML with &lt;z-bookcard&gt; elements</li>
-    <li>Book detail: GET /book/{id} → HTML with description, ISBN, categories, download link</li>
-    <li>Download: extract href from detail page, fetch with auth cookies</li>
-    <li>Search results are ephemeral; only downloaded books get DB entries</li>
-    <li>Downloaded books go through the SAME pipeline as URL uploads</li>
-    <li>Need to handle domain changes gracefully (mirror rotation)</li>
+    <li>Z-Library was already disabled (ZLIBRARY_ENABLED=false), so removal is safe</li>
+    <li>No pending zlib-download jobs expected since feature was disabled</li>
+    <li>/search route will be entirely removed, not redirected</li>
+    <li>Any stale .svelte-kit build artifacts will be cleaned</li>
   </ul>
 </div>
 
-<!-- DISCOVERED -->
-<div class="discovered-box">
-  <h3>⚠️ Discovered: Cloudflare Challenge</h3>
-  <p style="font-size: 0.9rem; color: #991b1b; margin-bottom: 0.5rem;">
-    Z-Library serves a JavaScript challenge page ("Checking your browser") that <code>fetch()</code> cannot execute.
-    Two solutions:
-  </p>
-  <ul>
-    <li><strong>Personal domain (easiest):</strong> Log into <a href="https://singlelogin.me">singlelogin.me</a>, copy your personal domain URL, and set <code>ZLIBRARY_PERSONAL_DOMAIN</code> in <code>.env</code>.</li>
-    <li><strong>curl-impersonate:</strong> Install <a href="https://github.com/lwthiker/curl-impersonate">curl-impersonate</a> to bypass TLS fingerprinting.</li>
-  </ul>
-</div>
+<!-- DISCOVERED (hidden if empty) -->
 <!-- No discovered tasks yet -->
 
 </body>

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/stores';
 	import { trpc } from '$lib/trpc';
 	import UploadZone from '$lib/components/UploadZone.svelte';
 	import UrlImportModal from '$lib/components/UrlImportModal.svelte';
@@ -199,17 +198,6 @@
 			</svg>
 			Import from URL
 		</button>
-		{#if $page.data.zlibraryEnabled}
-			<a
-				href="/search"
-				class="flex-1 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
-			>
-				<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-				</svg>
-				Search Z-Library
-			</a>
-		{/if}
 	</div>
 
 	<LibraryControls bind:search bind:sort bind:order bind:viewMode onSearch={loadBooks} />

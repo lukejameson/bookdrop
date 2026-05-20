@@ -20,9 +20,3 @@ export interface MetadataEnrichData {
 	bookId: string;
 }
 
-export interface ZLibDownloadData {
-	bookId: string;
-	zlibBookId: string;
-	bookUrl: string;
-	originalFilename: string;
-}

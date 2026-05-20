@@ -14,7 +14,7 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 		error(401, 'Invalid credentials');
 	}
 
-	const sessionId = createSession(username);
+	const sessionId = await createSession(username);
 	cookies.set('session_id', sessionId, {
 		path: '/',
 		httpOnly: true,

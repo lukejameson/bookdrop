@@ -11,18 +11,7 @@ import { scanFile } from '$lib/server/upload/virus-scan';
 import { extractEmbeddedMetadata, titleFromFilename, parseBookFilename } from '$lib/server/upload/metadata';
 import { buildStoragePath } from '$lib/server/upload/path';
 import { env } from '$env/dynamic/private';
-import type { ProcessUploadData, UrlDownloadData, MetadataEnrichData, ZLibDownloadData } from './queues';
-
-const zlibraryEnabled = env.ZLIBRARY_ENABLED === 'true';
-let zlibrary: typeof import('$lib/server/zlibrary') | null = null;
-
-async function getZLibrary() {
-	if (!zlibraryEnabled) return null;
-	if (!zlibrary) {
-		zlibrary = await import('$lib/server/zlibrary');
-	}
-	return zlibrary;
-}
+import type { ProcessUploadData, UrlDownloadData, MetadataEnrichData } from './queues';
 
 const BOOKS_DIR = env.BOOKS_DIR || '/data/books';
 const GOOGLE_BOOKS_KEY = env.GOOGLE_BOOKS_API_KEY;
@@ -47,13 +36,6 @@ export function startWorker(): void {
 						break;
 					case 'metadata-enrich':
 						await handleMetadataEnrich(job.data as MetadataEnrichData, job);
-						break;
-					case 'zlib-download':
-						if (zlibraryEnabled) {
-							await handleZlibDownload(job.data as ZLibDownloadData, job);
-						} else {
-							throw new Error('Z-Library is disabled');
-						}
 						break;
 				}
 			} catch (err: any) {
@@ -82,7 +64,7 @@ async function handleProcessUpload(data: ProcessUploadData, job: any) {
 	const validation = await validateFile(buffer, ext);
 	if (!validation.valid) {
 		await cleanupTemp(data.tempPath);
-		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 		throw new Error(`Validation failed: ${validation.error}`);
 	}
 
@@ -91,7 +73,7 @@ async function handleProcessUpload(data: ProcessUploadData, job: any) {
 	const scan = await scanFile(buffer);
 	if (!scan.clean) {
 		await cleanupTemp(data.tempPath);
-		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 		throw new Error(`Virus detected: ${scan.signature}`);
 	}
 
@@ -126,8 +108,7 @@ async function handleProcessUpload(data: ProcessUploadData, job: any) {
 			description: embedded.description || null,
 			isbn: embedded.isbn || null
 		})
-		.where(eq(books.id, data.bookId))
-		.run();
+		.where(eq(books.id, data.bookId));
 
 	await job.updateProgress(100);
 
@@ -203,52 +184,15 @@ async function handleUrlDownload(data: UrlDownloadData, job: any) {
 	await job.updateProgress(100);
 }
 
-async function handleZlibDownload(data: ZLibDownloadData, job: any) {
-	const zl = await getZLibrary();
-	if (!zl) throw new Error('Z-Library is disabled');
-
-	await job.updateProgress(10);
-
-	// Fetch book detail to get download URL
-	const detail = await zl.getBookDetail(data.zlibBookId);
-	if (!detail.downloadUrl) {
-		throw new Error(`No download URL available for Z-Library book ${data.zlibBookId}`);
-	}
-
-	await job.updateProgress(30);
-
-	// Download file to temp path with progress
-	const tempPath = path.join('/tmp', `${data.bookId}.download`);
-	await zl.downloadBook(detail.downloadUrl, tempPath, async (downloaded: number, total: number) => {
-		if (total > 0) {
-			const pct = Math.min(75, Math.round((downloaded / total) * 45) + 30);
-			await job.updateProgress(pct);
-		}
-	});
-
-	await job.updateProgress(80);
-
-	// Chain to process-upload
-	await bookQueue.add('process-upload', {
-		bookId: data.bookId,
-		tempPath,
-		originalFilename: data.originalFilename,
-		source: 'url',
-		sourceUrl: data.bookUrl
-	});
-
-	await job.updateProgress(100);
-}
-
 async function handleMetadataEnrich(data: MetadataEnrichData, job: any) {
 	await job.updateProgress(10);
 
-	const book = db.select().from(books).where(eq(books.id, data.bookId)).get();
+	const book = (await db.select().from(books).where(eq(books.id, data.bookId)))[0];
 	if (!book) throw new Error('Book not found');
 
 	if (!GOOGLE_BOOKS_KEY) {
 		console.warn(`[metadata-enrich ${data.bookId}] No GOOGLE_BOOKS_API_KEY configured; skipping enrichment`);
-		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 		return;
 	}
 
@@ -261,7 +205,7 @@ async function handleMetadataEnrich(data: MetadataEnrichData, job: any) {
 	if (author) queries.push(author);
 
 	if (queries.length === 0) {
-		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 		return;
 	}
 
@@ -293,7 +237,7 @@ async function handleMetadataEnrich(data: MetadataEnrichData, job: any) {
 
 		if (!item) {
 			console.warn(`[metadata-enrich ${data.bookId}] No results from Google Books for queries:`, queries);
-			await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+			await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 			return;
 		}
 
@@ -330,13 +274,12 @@ async function handleMetadataEnrich(data: MetadataEnrichData, job: any) {
 				coverUrl,
 				metadataStatus: 'enriched'
 			})
-			.where(eq(books.id, data.bookId))
-			.run();
+			.where(eq(books.id, data.bookId));
 
 		await job.updateProgress(100);
 	} catch (err) {
 		console.error(`[metadata-enrich ${data.bookId}] Error:`, err);
-		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId)).run();
+		await db.update(books).set({ metadataStatus: 'failed' }).where(eq(books.id, data.bookId));
 	}
 }
 

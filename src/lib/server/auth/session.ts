@@ -4,39 +4,38 @@ import { eq, lt } from 'drizzle-orm';
 
 const SESSION_DAYS = 7;
 
-function expiresAt(): string {
+function expiresAt(): Date {
 	const d = new Date();
 	d.setDate(d.getDate() + SESSION_DAYS);
-	return d.toISOString();
+	return d;
 }
 
-export function createSession(username: string): string {
+export async function createSession(username: string): Promise<string> {
 	const id = crypto.randomUUID();
-	const now = new Date().toISOString();
-	db.insert(sessions).values({
+	await db.insert(sessions).values({
 		id,
 		username,
-		createdAt: now,
+		createdAt: new Date(),
 		expiresAt: expiresAt()
-	}).run();
+	});
 	return id;
 }
 
-export function validateSession(sessionId: string): { username: string } | null {
-	const row = db.select().from(sessions).where(eq(sessions.id, sessionId)).get();
+export async function validateSession(sessionId: string): Promise<{ username: string } | null> {
+	const rows = await db.select().from(sessions).where(eq(sessions.id, sessionId));
+	const row = rows[0];
 	if (!row) return null;
 	if (new Date(row.expiresAt) < new Date()) {
-		db.delete(sessions).where(eq(sessions.id, sessionId)).run();
+		await db.delete(sessions).where(eq(sessions.id, sessionId));
 		return null;
 	}
 	return { username: row.username };
 }
 
-export function destroySession(sessionId: string): void {
-	db.delete(sessions).where(eq(sessions.id, sessionId)).run();
+export async function destroySession(sessionId: string): Promise<void> {
+	await db.delete(sessions).where(eq(sessions.id, sessionId));
 }
 
-export function cleanupExpiredSessions(): void {
-	const now = new Date().toISOString();
-	db.delete(sessions).where(lt(sessions.expiresAt, now)).run();
+export async function cleanupExpiredSessions(): Promise<void> {
+	await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
 }

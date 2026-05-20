@@ -1,11 +1,11 @@
-import { sqliteTable, text, integer, index } from 'drizzle-orm/sqlite-core';
+import { pgTable, text, bigint, timestamp, uuid, index } from 'drizzle-orm/pg-core';
 
-export const books = sqliteTable('books', {
-  id: text('id').primaryKey(),
+export const books = pgTable('books', {
+  id: uuid('id').primaryKey().defaultRandom(),
   filename: text('filename').notNull(),
   storedPath: text('stored_path').notNull(),
   format: text('format'),
-  size: integer('size'),
+  size: bigint('size', { mode: 'number' }),
   source: text('source', { enum: ['upload', 'url'] }).notNull(),
   sourceUrl: text('source_url'),
   title: text('title'),
@@ -14,8 +14,8 @@ export const books = sqliteTable('books', {
   coverUrl: text('cover_url'),
   isbn: text('isbn'),
   metadataStatus: text('metadata_status', { enum: ['pending', 'enriched', 'failed'] }).notNull().default('pending'),
-  uploadedAt: text('uploaded_at').notNull(),
-  lastAccessedAt: text('last_accessed_at'),
+  uploadedAt: timestamp('uploaded_at').notNull().defaultNow(),
+  lastAccessedAt: timestamp('last_accessed_at'),
 }, (table) => ({
   titleIdx: index('idx_books_title').on(table.title),
   authorIdx: index('idx_books_author').on(table.author),
@@ -23,11 +23,11 @@ export const books = sqliteTable('books', {
   metadataStatusIdx: index('idx_books_metadata_status').on(table.metadataStatus),
 }));
 
-export const sessions = sqliteTable('sessions', {
-  id: text('id').primaryKey(),
+export const sessions = pgTable('sessions', {
+  id: uuid('id').primaryKey().defaultRandom(),
   username: text('username').notNull(),
-  createdAt: text('created_at').notNull(),
-  expiresAt: text('expires_at').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  expiresAt: timestamp('expires_at').notNull(),
 }, (table) => ({
   expiresAtIdx: index('idx_sessions_expires_at').on(table.expiresAt),
 }));
