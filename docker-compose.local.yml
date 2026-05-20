@@ -1,0 +1,67 @@
+services:
+  bookdrop:
+    build: .
+    container_name: bookdrop
+    restart: unless-stopped
+    ports:
+      - "5173:3000"
+    environment:
+      - AUTH_USERNAME=${AUTH_USERNAME}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      - BOOKS_DIR=/data/books
+      - DB_PATH=/data/db/db.sqlite
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
+      - REDIS_URL=redis://redis:6379
+      - GOOGLE_BOOKS_API_KEY=${GOOGLE_BOOKS_API_KEY}
+      - ORIGIN=${ORIGIN}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - NODE_ENV=production
+    volumes:
+      - bookdrop_books:/data/books
+      - bookdrop_db:/data/db
+    depends_on:
+      redis:
+        condition: service_started
+      clamav:
+        condition: service_healthy
+    networks:
+      - bookdrop
+
+  redis:
+    image: redis:7-alpine
+    container_name: bookdrop-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    networks:
+      - bookdrop
+
+  clamav:
+    image: clamav/clamav:latest
+    container_name: bookdrop-clamav
+    restart: unless-stopped
+    volumes:
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "nc -w 1 127.0.0.1 3310 </dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 300s
+    networks:
+      - bookdrop
+
+volumes:
+  bookdrop_books:
+    driver: local
+  bookdrop_db:
+    driver: local
+  redis_data:
+    driver: local
+  clamav_db:
+    driver: local
+
+networks:
+  bookdrop:
+    driver: bridge

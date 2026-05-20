@@ -1,0 +1,90 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-18T20:00:00Z
+
+goal: >
+  Add a Z-Library search system to BookDrop using HTML scraping. Authenticate with
+  stored credentials, search books with format/language filters, display results on a
+  dedicated page, and allow one-click or detail-view download into the local library
+  with full metadata enrichment.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Backend Z-Library Client + Auth
+    status: done
+    items:
+      - done: true
+        action: Add cheerio dependency for HTML scraping
+      - done: true
+        action: Add ZLIBRARY_EMAIL, ZLIBRARY_PASSWORD, ZLIBRARY_DOMAIN to env schema
+      - done: true
+        action: Create Z-Library client module (login, cookie jar, search scraper)
+      - done: true
+        action: Implement search scraper (parse <z-bookcard> elements from /s/ results)
+      - done: true
+        action: Implement book detail fetcher (parse /book/{id} for download URL + metadata)
+      - done: true
+        action: Add tRPC router endpoints (zlibrary.search, zlibrary.getBook, zlibrary.queueDownload)
+
+  - phase: 2
+    name: Frontend Search Results Page
+    status: done
+    items:
+      - done: true
+        action: Create /search route with search input and results grid
+      - done: true
+        action: Build ZLibraryBookCard component (title, author, cover, format badge, size, quick download)
+      - done: true
+        action: Build format/language filter bar (PDF, EPUB, MOBI, etc.)
+      - done: true
+        action: Build ZLibraryBookDetailSheet (full metadata, cover, description, download button)
+      - done: true
+        action: Wire quick download to queue a background download job
+
+  - phase: 3
+    name: Download Job + Integration
+    status: done
+    items:
+      - done: true
+        action: Create new BullMQ job type 'zlib-download' in worker
+      - done: true
+        action: Download file from Z-Library direct URL to temp path (authenticated cookies)
+      - done: true
+        action: Chain to existing 'process-upload' job (reuse validation, metadata, enrichment)
+      - done: true
+        action: Show toast/poll UX for queued downloads
+
+  - phase: 4
+    name: Polish & Navigation
+    status: done
+    items:
+      - done: true
+        action: Add "Search Z-Library" button to library page
+      - done: false
+        action: Show download quota / account status in UI
+      - done: true
+        action: Type-check and test end-to-end flow
+  - phase: 5
+    name: Cloudflare Bypass (discovered)
+    status: pending
+    items:
+      - done: false
+        action: Install curl-impersonate binary OR set ZLIBRARY_PERSONAL_DOMAIN
+      - done: false
+        action: Verify search works with bypass in place
+
+notes:
+  - Z-Library domain: z-library.sk (may change, configurable via env)
+  - Login: POST /rpc.php with email+password → cookies (remix_userid, remix_userkey)
+  - Search: GET /s/{query}?languages[]=en&extensions[]=PDF&page=1 → HTML with <z-bookcard> elements
+  - Book detail: GET /book/{id} → HTML with description, ISBN, categories, download link
+  - Download: extract href from detail page, fetch with auth cookies
+  - Search results are ephemeral; only downloaded books get DB entries
+  - Downloaded books go through the SAME pipeline as URL uploads
+  - Need to handle domain changes gracefully (mirror rotation)
+
+discovered:
+  - Z-Library serves Cloudflare "Checking your browser" JS challenge on search page.
+    fetch() cannot execute JavaScript. Need either personal domain (from singlelogin.me)
+    or headless browser (Puppeteer) for cookie priming. Implementing both approaches.

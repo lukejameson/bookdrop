@@ -1,0 +1,17 @@
+{
+  "name": "BookDrop",
+  "short_name": "BookDrop",
+  "description": "Personal book upload portal",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0891b2",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

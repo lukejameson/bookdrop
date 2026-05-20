@@ -1,0 +1,80 @@
+services:
+  bookdrop:
+    build: .
+    container_name: bookdrop
+    restart: unless-stopped
+    # No host port mapping needed — Traefik routes internally
+    # ports:
+    #   - "3000:3000"
+    environment:
+      - AUTH_USERNAME=${AUTH_USERNAME}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      - BOOKS_DIR=/data/books
+      - DB_PATH=/data/db/db.sqlite
+      - CLAMAV_HOST=clamav
+      - CLAMAV_PORT=3310
+      - REDIS_URL=redis://redis:6379
+      - GOOGLE_BOOKS_API_KEY=${GOOGLE_BOOKS_API_KEY}
+      - ORIGIN=${ORIGIN}
+      - SESSION_SECRET=${SESSION_SECRET}
+      - NODE_ENV=production
+      - BODY_SIZE_LIMIT=10153540
+    volumes:
+      - /home/luke/data/books:/data/books
+      - ./data/db:/data/db
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bookdrop.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.bookdrop.entrypoints=https"
+      - "traefik.http.routers.bookdrop.tls=true"
+      - "traefik.http.routers.bookdrop.tls.certResolver=letsencrypt"
+      - "traefik.http.routers.bookdrop.service=bookdrop"
+      - "traefik.http.services.bookdrop.loadbalancer.server.port=3000"
+      - "traefik.docker.network=proxy"
+    depends_on:
+      redis:
+        condition: service_started
+      clamav:
+        condition: service_healthy
+    networks:
+      - bookdrop
+      - proxy
+
+  redis:
+    image: redis:7-alpine
+    container_name: bookdrop-redis
+    restart: unless-stopped
+    # Internal only — no host port needed
+    volumes:
+      - redis_data:/data
+    networks:
+      - bookdrop
+
+  clamav:
+    image: clamav/clamav:latest
+    container_name: bookdrop-clamav
+    restart: unless-stopped
+    # Internal only — no host port needed
+    volumes:
+      - clamav_db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "nc -w 1 127.0.0.1 3310 </dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 60
+      start_period: 300s
+    networks:
+      - bookdrop
+
+volumes:
+  redis_data:
+    driver: local
+  clamav_db:
+    driver: local
+
+networks:
+  bookdrop:
+    driver: bridge
+  proxy:
+    name: proxy
+    external: true
