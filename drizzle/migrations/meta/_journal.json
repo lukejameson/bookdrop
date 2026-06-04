@@ -8,6 +8,41 @@
       "when": 1779285356472,
       "tag": "0000_easy_rictor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1779288796287,
+      "tag": "0001_uneven_zemo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1779302801070,
+      "tag": "0002_early_mauler",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1779359063464,
+      "tag": "0003_brown_spencer_smythe",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1779434033652,
+      "tag": "0004_chemical_mephisto",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1779472546580,
+      "tag": "0005_sparkling_eternals",
+      "breakpoints": true
     }
   ]
 }

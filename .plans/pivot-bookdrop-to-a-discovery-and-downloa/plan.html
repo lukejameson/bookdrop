@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan — BookDrop Discovery Pivot</title>
+<style>
+  :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+          --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
+          --amber: #d97706; --red: #dc2626; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px;
+           border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #f1f5f9; color: #64748b; }
+  .badge-active  { background: #dbeafe; color: #2563eb; }
+  .badge-done    { background: #dcfce7; color: #16a34a; }
+  .goal { background: #ecfeff; border-left: 4px solid var(--cyan); padding: 1rem 1.25rem;
+          border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 2rem; font-size: 1.02rem; line-height: 1.5; }
+  .phase { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+           padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .phase h2 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .task-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.95rem; }
+  .task-row input[type="checkbox"] { accent-color: var(--cyan); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .task-row.done label { text-decoration: line-through; color: var(--muted); }
+  .notes-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius);
+               padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--amber); }
+  .notes-box ul { list-style: disc; margin-left: 1.25rem; font-size: 0.9rem; color: #78350f; }
+  .discovered-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius);
+                    padding: 1rem 1.25rem; margin-top: 1rem; }
+  .discovered-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--red); }
+  .discovered-box .task-row label { color: #991b1b; }
+  .empty-state { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 0.25rem 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>&#x1F4CB; Plan — BookDrop Discovery Pivot</h1>
+  <!-- STATUS: active -->
+  <p class="meta">Generated: 2026-05-21 &middot; Status: <span class="badge badge-done">complete</span></p>
+</header>
+
+<!-- GOAL -->
+<div class="goal">
+  Pivot BookDrop to a discovery-and-download-first product with a three-tier metadata pipeline (ISBNdb primary, Google Books secondary, OpenLibrary fallback), aggressive permanent local caching, and enhanced UI showcasing rich bibliographic data including bindings, editions, ratings, and merchant pricing.
+</div>
+
+<!-- PHASES -->
+<!-- PHASE: 1 (status: done) -->
+<div class="phase">
+  <h2>Phase 1: Foundation — Schema, Types &amp; Env <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create external_book_metadata table (isbn13 PK, all ISBNdb+Google+OL fields, source timestamps)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create external_book_editions table (isbn13, binding, linked to external_book_metadata)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create external_book_prices table (merchant, condition, price, total, link, fetched_at)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add new columns to bookMetadata (binding, edition, msrp, deweyDecimal, dimensions, rating, ratingsCount, excerpt, lastFetchedAt)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add ISBNDB_API_KEY to env schema and .env file</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update DiscoveryBook and DiscoveryEdition types with binding, edition, msrp, rating, ratingsCount, prices, otherIsbns</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Generate and run Drizzle migration for all schema changes</label></div>
+</div>
+
+<!-- PHASE: 2 (status: done) -->
+<div class="phase">
+  <h2>Phase 2: Backend — ISBNdb Client &amp; Smart Permanent Cache <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create isbndb.ts client with GET /book/{isbn}, POST /books batch, GET /books/{query}, GET /author/{name}, GET /subject/{name}, GET /publisher/{name}</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create metadata-cache.ts with cacheFirstFetch(), batchFetchUncached(), isStale(30d threshold), mergeUpdate(), getOrFetchByIsbn()</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Implement unified cascade fetcher — check DB cache first, then ISBNdb &rarr; Google Books &rarr; OpenLibrary, store result permanently</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add ISBNdb quota tracker via GET /key with Redis caching and admin warning</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Integrate cover-cache.ts into cascade so covers are downloaded+webp-converted on first discovery</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update metadata worker handleMetadataEnrich to use batch POST /books via metadata-cache.ts</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add provenance tracking for all new fields (isbndb, google_books, openlibrary sources)</label></div>
+</div>
+
+<!-- PHASE: 3 (status: done) -->
+<div class="phase">
+  <h2>Phase 3: Backend — Discovery API Overhaul <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update tRPC discovery.search to use ISBNdb GET /books/{query} as primary with column/year/language/binding facets</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add tRPC discovery.browseAuthor — paginated bibliography from GET /author/{name}</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add tRPC discovery.browseSubject — paginated books from GET /subject/{name}</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add tRPC discovery.browsePublisher — paginated books from GET /publisher/{name}</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Rewrite getRecommendations v2 — subject overlap, author deep-dive via browseAuthor, series continuation</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update tRPC discovery.getFormats to try other_isbns sequentially until Anna's Archive returns results</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add tRPC discovery.getBookPrices — ISBNdb with_prices=true with 7-day Redis cache</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update tRPC discovery.getPopular to continue using OpenLibrary (free + good trending data)</label></div>
+</div>
+
+<!-- PHASE: 4 (status: done) -->
+<div class="phase">
+  <h2>Phase 4: Frontend — Discovery UI <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update BookCard.svelte — add binding badge, rating stars, page count, conditional year</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update DiscoveryBookModal.svelte — show edition info, binding, dimensions; add related editions selector</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update DiscoveryBookModal.svelte — add "Buy It" section with merchant prices from getBookPrices</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update DiscoveryBookModal.svelte — try multiple ISBNs (other_isbns) sequentially for download</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update discover/+page.svelte — add filter sidebar with column (title/author/subject), year, language, binding, date range</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create discover/author/[name]/+page.svelte — bibliography grid with bio header</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create discover/subject/[name]/+page.svelte — genre browser grid</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create discover/publisher/[name]/+page.svelte — publisher catalog grid</label></div>
+</div>
+
+<!-- PHASE: 5 (status: done) -->
+<div class="phase">
+  <h2>Phase 5: Frontend — Library &amp; Book Detail <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update BookDetailSheet.svelte — show binding, edition, dewey decimal, dimensions, msrp, rating with count</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update LibraryControls/LibraryFilters — add binding filter, rating range filter</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update library/+page.svelte — display binding badges and ratings in list/grid views</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add "Buy on Amazon/others" section to BookDetailSheet using cached prices</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Ensure CoverImage component prefers local cached covers over remote URLs</label></div>
+</div>
+
+<!-- PHASE: 6 (status: done) -->
+<div class="phase">
+  <h2>Phase 6: Integration, Build &amp; Polish <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Wire all new tRPC endpoints and verify type safety across the cascade</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update existing OpenLibrary and Google Books clients to fit new cascade pattern</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add cache warming strategy — when search results return, pre-fetch uncached ISBNs in background</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run build and fix any TypeScript or Svelte errors</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run check for Svelte type validation</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify end-to-end flow — search &rarr; cache hit &rarr; format picker &rarr; queue download</label></div>
+</div>
+
+<!-- NOTES -->
+<div class="notes-box">
+  <h3>&#x1F4DD; Notes</h3>
+  <ul>
+    <li>ISBNdb plan: Basic (5,000/day, 100 ISBNs per batch). Batch enrichment is the primary win.</li>
+    <li>Cache strategy: Permanent storage in external_book_metadata. Stale threshold = 30 days.</li>
+    <li>Search results cached in Redis (query &rarr; ISBN list, 1 day). Individual book metadata always from DB.</li>
+    <li>On re-discovery: merge new API data into existing cache row, update timestamp, preserve non-null fields.</li>
+    <li>Google Books kept only for ratings, descriptions, and cover fallbacks. OpenLibrary kept for series + free search.</li>
+    <li>All new UI components follow existing Tailwind + Svelte 5 runes patterns. No new dependencies.</li>
+    <li>Anna's Archive remains the sole download source. Edition-aware download tries other_isbns to improve hit rate.</li>
+    <li>Pricing data is ephemeral — store in external_book_prices with 7-day TTL, not permanent.</li>
+  </ul>
+</div>
+
+<!-- DISCOVERED (hidden if empty) -->
+<!-- No discovered tasks yet -->
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T12:35:00Z
+
+goal: >
+  Expand the discover page with auto-generated discovery sections based on
+  the user's library: Top Authors, Top Genres/Subjects, Continue Series,
+  and Top Publishers. Each section renders as a horizontal carousel with
+  tappable headers, 12 items, and generic fallbacks for empty libraries.
+
+why_how: >
+  The discover page currently only shows generic "Recommended for You" and
+  "Popular Right Now" carousels. We will surface personalized discovery
+  sections by analyzing the user's library (normalized authors, subjects,
+  series, publishers) and fetching related books via the existing ISBNdb
+  and OpenLibrary pipelines. A reusable carousel section component keeps
+  the page maintainable.
+
+expected: >
+  Discover page shows up to 4 new personalized carousels (Top Authors,
+  Top Genres, Continue Series, Top Publishers). Each carousel has a
+  tappable header linking to a browse view, loads 12 discovery books,
+  sorts by cover availability, and falls back to generic content when
+  the library is empty. Build and type-check pass cleanly.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Backend — Personalized Discovery Endpoints
+    status: done
+    items:
+      - done: true
+        action: Add discovery.getUserTopAuthors tRPC endpoint (library author stats + browseAuthor)
+      - done: true
+        action: Add discovery.getUserTopSubjects tRPC endpoint (library subject stats + browseSubject)
+      - done: true
+        action: Add discovery.getUserSeriesContinuations tRPC endpoint (incomplete series + search)
+      - done: true
+        action: Add discovery.getUserTopPublishers tRPC endpoint (library publisher stats + search)
+
+  - phase: 2
+    name: Frontend — Reusable Section Component & Page Wiring
+    status: done
+    items:
+      - done: true
+        action: Create DiscoverySection.svelte reusable carousel with header link + loading + empty state
+      - done: true
+        action: Wire 4 new sections into discover/+page.svelte with parallel data loading
+      - done: true
+        action: Add fallback generic queries when user's library is empty
+      - done: true
+        action: Add "See all" navigation links on section headers
+
+  - phase: 3
+    name: Polish & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check and fix any type errors
+      - done: true
+        action: Run npm run build and verify it succeeds
+      - done: true
+        action: Review responsive layout and empty-state UX
+
+notes:
+  - All new endpoints reuse existing isbndb.ts and openlibrary.ts helpers
+  - Filter out books already in the user's library using groupKey deduplication
+  - English-only filter applied to all discovery results
+  - Keep file under 500 lines by extracting the new component
+
+discovered: []

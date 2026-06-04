@@ -1,0 +1,185 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T21:30:00Z
+
+goal: >
+  Pivot BookDrop to a discovery-and-download-first product with a three-tier
+  metadata pipeline (ISBNdb primary, Google Books secondary, OpenLibrary fallback),
+  aggressive permanent local caching, and enhanced UI showcasing rich bibliographic
+  data including bindings, editions, ratings, and merchant pricing.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Foundation — Schema, Types & Env
+    status: done
+    items:
+      - done: true
+        action: Create external_book_metadata table (isbn13 PK, all ISBNdb+Google+OL fields, source timestamps)
+      - done: true
+        action: Create external_book_editions table (isbn13, binding, linked to external_book_metadata)
+      - done: true
+        action: Create external_book_prices table (merchant, condition, price, total, link, fetched_at)
+      - done: true
+        action: Add new columns to bookMetadata (binding, edition, msrp, deweyDecimal, dimensions, rating, ratingsCount, excerpt, lastFetchedAt)
+      - done: true
+        action: Add ISBNDB_API_KEY to env schema and .env file
+      - done: true
+        action: Update DiscoveryBook and DiscoveryEdition types with binding, edition, msrp, rating, ratingsCount, prices, otherIsbns
+      - done: true
+        action: Generate and run Drizzle migration for all schema changes
+
+  - phase: 2
+    name: Backend — ISBNdb Client & Smart Permanent Cache
+    status: done
+    items:
+      - done: true
+        action: Create isbndb.ts client with GET /book/{isbn}, POST /books batch, GET /books/{query}, GET /author/{name}, GET /subject/{name}, GET /publisher/{name}
+      - done: true
+        action: Create metadata-cache.ts with cacheFirstFetch(), batchFetchUncached(), isStale(30d threshold), mergeUpdate(), getOrFetchByIsbn()
+      - done: true
+        action: Implement unified cascade fetcher — check DB cache first, then ISBNdb → Google Books → OpenLibrary, store result permanently
+      - done: true
+        action: Add ISBNdb quota tracker via GET /key with Redis caching and admin warning
+      - done: true
+        action: Integrate cover-cache.ts into cascade so covers are downloaded+webp-converted on first discovery
+      - done: true
+        action: Update metadata worker handleMetadataEnrich to use batch POST /books via metadata-cache.ts
+      - done: true
+        action: Add provenance tracking for all new fields (isbndb, google_books, openlibrary sources)
+
+  - phase: 3
+    name: Backend — Discovery API Overhaul
+    status: done
+    items:
+      - done: true
+        action: Update tRPC discovery.search to use ISBNdb GET /books/{query} as primary with column/year/language/binding facets
+      - done: true
+        action: Add tRPC discovery.browseAuthor — paginated bibliography from GET /author/{name}
+      - done: true
+        action: Add tRPC discovery.browseSubject — paginated books from GET /subject/{name}
+      - done: true
+        action: Add tRPC discovery.browsePublisher — paginated books from GET /publisher/{name}
+      - done: true
+        action: Rewrite getRecommendations v2 — subject overlap, author deep-dive via browseAuthor, series continuation
+      - done: true
+        action: Update tRPC discovery.getFormats to try other_isbns sequentially until Anna's Archive returns results
+      - done: true
+        action: Add tRPC discovery.getBookPrices — ISBNdb with_prices=true with 7-day Redis cache
+      - done: true
+        action: Update tRPC discovery.getPopular to continue using OpenLibrary (free + good trending data)
+  - phase: 4
+    name: Frontend — Discovery UI
+    status: done
+    items:
+      - done: true
+        action: Update BookCard.svelte — add binding badge, rating stars, page count, conditional year
+      - done: true
+        action: Update DiscoveryBookModal.svelte — show edition info, binding, dimensions; add related editions selector
+      - done: true
+        action: Update DiscoveryBookModal.svelte — add "Buy It" section with merchant prices from getBookPrices
+      - done: true
+        action: Update DiscoveryBookModal.svelte — try multiple ISBNs (other_isbns) sequentially for download
+      - done: true
+        action: Update discover/+page.svelte — add filter sidebar with column (title/author/subject), year, language, binding, date range
+      - done: true
+        action: Create discover/author/[name]/+page.svelte — bibliography grid with bio header
+      - done: true
+        action: Create discover/subject/[name]/+page.svelte — genre browser grid
+      - done: true
+        action: Create discover/publisher/[name]/+page.svelte — publisher catalog grid
+  - phase: 5
+    name: Frontend — Library & Book Detail
+    status: done
+    items:
+      - done: true
+        action: Update BookDetailSheet.svelte — show binding, edition, dewey decimal, dimensions, msrp, rating with count
+      - done: true
+        action: Update LibraryControls/LibraryFilters — add binding filter, rating range filter
+      - done: true
+        action: Update library/+page.svelte — display binding badges and ratings in list/grid views
+      - done: true
+        action: Add "Buy on Amazon/others" section to BookDetailSheet using cached prices
+      - done: true
+        action: Ensure CoverImage component prefers local cached covers over remote URLs
+  - phase: 6
+    name: Integration, Build & Polish
+    status: done
+    items:
+      - done: true
+        action: Wire all new tRPC endpoints and verify type safety across the cascade
+      - done: true
+        action: Update existing OpenLibrary and Google Books clients to fit new cascade pattern
+      - done: true
+        action: Add cache warming strategy — when search results return, pre-fetch uncached ISBNs in background
+      - done: true
+        action: Run npm run build and fix any TypeScript or Svelte errors
+      - done: true
+        action: Run npm run check for Svelte type validation
+      - done: true
+        action: Verify end-to-end flow — search → cache hit → format picker → queue download
+
+  - phase: 4
+    name: Frontend — Discovery UI
+    status: pending
+    items:
+      - done: false
+        action: Update BookCard.svelte — add binding badge, rating stars, page count, conditional year
+      - done: false
+        action: Update DiscoveryBookModal.svelte — show edition info, binding, dimensions; add related editions selector
+      - done: false
+        action: Update DiscoveryBookModal.svelte — add "Buy It" section with merchant prices from getBookPrices
+      - done: false
+        action: Update DiscoveryBookModal.svelte — try multiple ISBNs (other_isbns) sequentially for download
+      - done: false
+        action: Update discover/+page.svelte — add filter sidebar with column (title/author/subject), year, language, binding, date range
+      - done: false
+        action: Create discover/author/[name]/+page.svelte — bibliography grid with bio header
+      - done: false
+        action: Create discover/subject/[name]/+page.svelte — genre browser grid
+      - done: false
+        action: Create discover/publisher/[name]/+page.svelte — publisher catalog grid
+
+  - phase: 5
+    name: Frontend — Library & Book Detail
+    status: pending
+    items:
+      - done: false
+        action: Update BookDetailSheet.svelte — show binding, edition, dewey decimal, dimensions, msrp, rating with count
+      - done: false
+        action: Update LibraryControls/LibraryFilters — add binding filter, rating range filter
+      - done: false
+        action: Update library/+page.svelte — display binding badges and ratings in list/grid views
+      - done: false
+        action: Add "Buy on Amazon/others" section to BookDetailSheet using cached prices
+      - done: false
+        action: Ensure CoverImage component prefers local cached covers over remote URLs
+
+  - phase: 6
+    name: Integration, Build & Polish
+    status: pending
+    items:
+      - done: false
+        action: Wire all new tRPC endpoints and verify type safety across the cascade
+      - done: false
+        action: Update existing OpenLibrary and Google Books clients to fit new cascade pattern
+      - done: false
+        action: Add cache warming strategy — when search results return, pre-fetch uncached ISBNs in background
+      - done: false
+        action: Run npm run build and fix any TypeScript or Svelte errors
+      - done: false
+        action: Run npm run check for Svelte type validation
+      - done: false
+        action: Verify end-to-end flow — search → cache hit → format picker → queue download
+
+notes:
+  - ISBNdb plan: Basic (5,000/day, 100 ISBNs per batch). Batch enrichment is the primary win.
+  - Cache strategy: Permanent storage in external_book_metadata. Stale threshold = 30 days.
+  - Search results cached in Redis (query → ISBN list, 1 day). Individual book metadata always from DB.
+  - On re-discovery: merge new API data into existing cache row, update timestamp, preserve non-null fields.
+  - Google Books kept only for ratings, descriptions, and cover fallbacks. OpenLibrary kept for series + free search.
+  - All new UI components follow existing Tailwind + Svelte 5 runes patterns. No new dependencies.
+  - Anna's Archive remains the sole download source. Edition-aware download tries other_isbns to improve hit rate.
+  - Pricing data is ephemeral — store in external_book_prices with 7-day TTL, not permanent.
+
+discovered: []

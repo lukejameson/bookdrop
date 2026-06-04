@@ -1,100 +1,82 @@
 # todo.yaml — single source of truth for LLM
-# Updated: 2026-05-20T15:37:00Z
+# Updated: 2026-05-26T00:00:00Z
 
 goal: >
-  Completely remove all Z-Library integration code from BookDrop — server, client,
-  routes, components, tRPC router, queue worker, and environment variables.
+  Remove the DuckDB/Parquet local search layer and revert to ISBNdb as the
+  primary search and recommendation source, keeping Google Books and
+  OpenLibrary as fallbacks.
 
-status: complete
+why_how: >
+  The zlib + Google Books compressed metadata rips (58.9M + 54.7M rows in
+  Parquet) were added as a local search layer, but the results aren't
+  satisfactory. The user pays for ISBNdb and prefers its rich metadata
+  (prices, descriptions, editions, subjects, ratings). This plan strips out
+  all DuckDB/Parquet code — the Rust filter tool, the npm duckdb dependency,
+  the local search in both the tRPC router and the HTTP endpoint — and makes
+  ISBNdb the primary search path. The existing fallback cascade
+  (ISBNdb → Google Books → OpenLibrary) in metadata-cache.ts stays intact.
+
+expected: >
+  All searches go through ISBNdb first, falling back to Google Books then
+  OpenLibrary only when ISBNdb misses. The /api/search HTTP endpoint is
+  rewritten to proxy through ISBNdb. The duckdb npm package is removed.
+  The tools/zstd-jsonl-filter/ Rust tool is deleted. The query-books.ts
+  module is deleted. No Parquet files are read at runtime. The Parquet files
+  on disk at /mnt/ssd/books/ are left untouched (not deleted).
+
+status: complete          # pending | in_progress | complete
 
 tasks:
   - phase: 1
-    name: Remove Z-Library Server Module
+    name: Remove DuckDB from tRPC Discovery Search
     status: done
     items:
       - done: true
-        action: Delete src/lib/server/zlibrary/client.ts
+        action: Remove the local DuckDB search block from discovery.ts search procedure
       - done: true
-        action: Delete src/lib/server/zlibrary/index.ts
+        action: Remove duckdb imports and helper functions (DUCKDB, ZLIB_PQ, esc, localSearch, deduplicateLocal, toDiscoveryBook, toTitleCase)
       - done: true
-        action: Delete src/lib/server/zlibrary/types.ts
-      - done: true
-        action: Remove zlibrary directory if empty
+        action: Verify search now goes ISBNdb → OpenLibrary fallback cleanly
 
   - phase: 2
-    name: Remove Z-Library UI Components
+    name: Replace /api/search HTTP Endpoint
     status: done
     items:
       - done: true
-        action: Delete src/lib/components/ZLibraryBookCard.svelte
+        action: Rewrite /api/search/+server.ts to proxy through ISBNdb searchBooks
       - done: true
-        action: Delete src/lib/components/ZLibraryBookDetailSheet.svelte
+        action: Keep GET query params compatible (q, author, limit) but route to ISBNdb
+      - done: true
+        action: Remove all DuckDB import references and run() function
 
   - phase: 3
-    name: Remove Search Page and Route
+    name: Clean Up DuckDB Artifacts
     status: done
     items:
       - done: true
-        action: Delete src/routes/search/+page.svelte
+        action: Delete src/lib/query-books.ts (unused DuckDB module)
       - done: true
-        action: Remove /search link from src/routes/+page.svelte
+        action: Run npm uninstall duckdb to remove the dependency
+      - done: true
+        action: Delete tools/zstd-jsonl-filter/ (Rust Parquet tool)
+      - done: true
+        action: Verify no imports reference duckdb or query-books anywhere in src/
 
   - phase: 4
-    name: Purge Z-Library from tRPC and Server Routes
+    name: Verify & Build
     status: done
     items:
       - done: true
-        action: Remove zlibrary router from src/lib/server/trpc/router.ts
+        action: Run npm run build to confirm everything compiles
       - done: true
-        action: Remove zlibrary router from src/routes/api/trpc/[...path]/+server.ts
+        action: Verify search.ts router uses ISBNdb as primary source
       - done: true
-        action: Remove ZLIBRARY_ENABLED guard and imports from tRPC server
-
-  - phase: 5
-    name: Remove Z-Library from Queue Worker
-    status: done
-    items:
-      - done: true
-        action: Remove zlib-download job handler from src/hooks.server.ts
-      - done: true
-        action: Remove getZLibrary() and Z-Library lazy import from hooks.server.ts
-      - done: true
-        action: Remove handleZlibDownload function and related imports
-
-  - phase: 6
-    name: Remove Z-Library from Layout Data
-    status: done
-    items:
-      - done: true
-        action: Remove zlibraryEnabled from src/routes/+layout.server.ts return data
-      - done: true
-        action: Remove $page.data.zlibraryEnabled usage from src/routes/+page.svelte
-
-  - phase: 7
-    name: Clean Up Environment and Config
-    status: done
-    items:
-      - done: true
-        action: Remove all ZLIBRARY_* variables from .env
-      - done: true
-        action: Verify no Z-Library references remain in codebase
-
-  - phase: 8
-    name: Build Verification
-    status: done
-    items:
-      - done: true
-        action: Run npm run build and fix any errors
-      - done: true
-        action: Run npm test if available
-      - done: true
-        action: Verify no stale .svelte-kit references
+        action: Verify /api/search endpoint works with ISBNdb
 
 notes:
-  - Z-Library was already disabled (ZLIBRARY_ENABLED=false), so removal is safe
-  - No pending zlib-download jobs expected since feature was disabled
-  - /search route was entirely removed, not redirected
-  - Stale .svelte-kit build artifacts were cleaned and rebuilt
-  - Build completed successfully with no Z-Library references in output
+  - "ISBNdb module (isbndb.ts) is already fully featured — no new code needed"
+  - "metadata-cache.ts cascade (ISBNdb → Google Books → OpenLibrary) stays intact"
+  - "Parquet files at /mnt/ssd/books/ are NOT deleted — just no longer read"
+  - "BulllMQ download queue and Anna's Archive search are unaffected"
 
 discovered: []

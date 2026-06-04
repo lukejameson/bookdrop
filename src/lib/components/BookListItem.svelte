@@ -17,9 +17,10 @@
 		return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 	}
 
-	function fmtDate(iso?: string | null) {
-		if (!iso) return '';
-		return new Date(iso).toLocaleDateString();
+	function fmtDate(d?: Date | string | null) {
+		if (!d) return '';
+		if (d instanceof Date) return d.toLocaleDateString();
+		return new Date(d).toLocaleDateString();
 	}
 </script>
 

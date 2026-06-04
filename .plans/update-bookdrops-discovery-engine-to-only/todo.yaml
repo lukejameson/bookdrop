@@ -1,0 +1,65 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T10:30:00Z
+
+goal: >
+  Update BookDrop's discovery engine to only recommend English books and prefer
+  the most popular physical edition (hardcover > paperback > mass market > ebook >
+  kindle), with ISBNdb as the primary source and OpenLibrary used only for enrichment.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Add Binding Priority Scoring
+    status: done
+    items:
+      - done: true
+        action: Add scoreBinding() function to openlibrary.ts with hardcover > paperback > mass market > ebook > kindle priority
+      - done: true
+        action: Update scoreEdition() in openlibrary.ts to incorporate binding score
+      - done: true
+        action: Update deduplicateBooks() in openlibrary.ts to use binding preference when selecting best edition
+
+  - phase: 2
+    name: Update Recommendation Engine
+    status: done
+    items:
+      - done: true
+        action: Update recommendations.ts to use binding score when deduplicating across all strategies
+      - done: true
+        action: Change series continuation strategy (C) to find ISBNs via OpenLibrary then fetch actual data from ISBNdb
+      - done: true
+        action: Ensure English-only filter is strictly applied to all recommendation results before returning
+
+  - phase: 3
+    name: Update Discovery TRPC Router
+    status: done
+    items:
+      - done: true
+        action: Update discovery.search to apply binding-based deduplication and strict English filtering on all results
+      - done: true
+        action: Replace getPopular (OpenLibrary trending) with ISBNdb primary search, fallback to OpenLibrary with post-filtering
+      - done: true
+        action: Replace getGenreRecommendations (OpenLibrary subject search) with ISBNdb browseSubject
+      - done: true
+        action: Ensure browseAuthor, browseSubject, browsePublisher all apply binding preference when deduplicating
+
+  - phase: 4
+    name: Build & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check for TypeScript/Svelte type validation
+      - done: true
+        action: Run npm run build and fix any errors
+      - done: true
+        action: Verify no OpenLibrary results leak through without English/binding filtering
+
+notes:
+  - Binding priority order: Hardcover > Paperback > Mass Market Paperback > eBook > Kindle > Audiobook > everything else.
+  - ISBNdb already returns binding info; OpenLibrary often does not. When binding is unknown, the book ranks below known physical editions but above nothing.
+  - English filter: language must be 'eng' or start with 'en' (case-insensitive). This is already partially applied but needs to be strict everywhere.
+  - OpenLibrary remains useful for: series position detection, ratings, and cover enrichment — but never as the primary result source.
+  - The deduplication logic (groupKey by normalized title + author) must prefer the edition with highest binding score, not just highest edition score.
+
+discovered: []

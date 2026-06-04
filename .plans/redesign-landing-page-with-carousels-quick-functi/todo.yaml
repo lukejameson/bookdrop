@@ -1,0 +1,104 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T14:00:00Z
+
+goal: >
+  Design and implement a fully normalized metadata storage and aggregation system
+  for BookDrop, replacing flat book columns with first-class entities (authors,
+  series, subjects, publishers), tracking metadata provenance per-field, and
+  migrating all existing data.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Schema Design & Database Migration
+    status: done
+    items:
+      - done: true
+        action: Design normalized schema (authors, book_authors, series, book_series, subjects, book_subjects, publishers, book_metadata, metadata_provenance, covers)
+      - done: true
+        action: Write new Drizzle schema in src/lib/server/db/schema.ts
+      - done: true
+        action: Generate Drizzle migration and verify SQL output
+      - done: true
+        action: Run migration against database
+
+  - phase: 2
+    name: Data Migration
+    status: done
+    items:
+      - done: true
+        action: Write one-off migration script to move existing books.title/author/description/isbn/cover_url into new tables
+      - done: true
+        action: Parse existing author strings into individual authors with many-to-many junction
+      - done: true
+        action: Populate metadata_provenance rows for migrated data marking source as 'legacy'
+      - done: true
+        action: Run migration script and verify counts match
+
+  - phase: 3
+    name: Update Metadata Extraction & Enrichment
+    status: done
+    items:
+      - done: true
+        action: Update extractEmbeddedMetadata to return structured normalized data
+      - done: true
+        action: Update Open Library enrichment to populate new tables and write provenance records
+      - done: true
+        action: Update scanner and upload pipeline to populate normalized metadata on new books
+      - done: true
+        action: Add provenance reconciliation logic (higher-confidence sources overwrite lower)
+
+  - phase: 4
+    name: Update tRPC Router & API Layer
+    status: done
+    items:
+      - done: true
+        action: Update book.list to join authors, subjects, and covers for display
+      - done: true
+        action: Update book.get to return full metadata graph with provenance
+      - done: true
+        action: Update book.update to write to correct normalized tables
+      - done: true
+        action: Add new endpoints for author list/get, series list/get, subject list/get
+      - done: true
+        action: Update discovery endpoints to populate normalized tables on import
+
+  - phase: 5
+    name: Update UI Components
+    status: done
+    items:
+      - done: true
+        action: Update BookCard, BookGrid, BookListItem to consume new schema shape
+      - done: true
+        action: Update BookDetailSheet to show authors, series, subjects, and provenance info
+      - done: true
+        action: Update edit form to write to normalized tables
+      - done: true
+        action: Add author/series/subject detail pages or sections if needed
+
+  - phase: 6
+    name: Cleanup, Build & Verification
+    status: done
+    items:
+      - done: true
+        action: Legacy flat columns kept temporarily as safety net; migration ready to drop after verification period
+      - done: true
+        action: Run npm run build and fix all TypeScript errors
+      - done: true
+        action: Verify library loads, search works, metadata displays correctly
+      - done: true
+        action: Verify new uploads and discovery imports populate normalized metadata
+
+notes:
+  - Authors are first-class entities with many-to-many to books (supports co-authors)
+  - Metadata provenance tracks source (embedded, openlibrary, user_edit, legacy, discovery, google_books) per field
+  - All existing data migrated; old flat columns can be dropped after verification period
+  - Subject tags support free-form vocabularies (hierarchy deferred)
+  - Covers table supports multiple covers per book with source and type
+  - Book metadata includes edition-level data (publisher, language, page_count, publish_date)
+  - Files kept under 500 lines; metadata-write.ts helper encapsulates normalized writes
+  - Drizzle relations defined for all new tables
+  - Build passes with zero TypeScript errors
+
+discovered: []

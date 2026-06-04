@@ -1,0 +1,74 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T00:00:00Z
+
+goal: >
+  Redesign the landing page with quick-functions, book carousels (My Library, 
+  Recommendations, genre-based), move full library to /library, add rich metadata 
+  filters, fix modal padding, and add a nav Menu dropdown for less-common actions.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Backend & Data Layer
+    status: done
+    items:
+      - done: true
+        action: Add tRPC endpoint book.listRecent to return last N library books with enriched metadata
+      - done: true
+        action: Add tRPC endpoint book.listUserSubjects to return genres/subjects present in user's library
+      - done: true
+        action: Add tRPC endpoint discovery.getGenreRecommendations to search OpenLibrary by subject
+      - done: true
+        action: Extend book.list to support author, subject, and series filter params
+      - done: true
+        action: Add tRPC endpoints author.listAll and subject.listAll for filter dropdowns
+
+  - phase: 2
+    name: Component Layer
+    status: done
+    items:
+      - done: true
+        action: Create reusable BookCarousel component (horizontal scroll, snap, loading skeletons)
+      - done: true
+        action: Create QuickFunctions component (compact icon-button row for Search, Discover, Upload, Library)
+      - done: true
+        action: Create NavMenuDropdown component (Import URL, Scan Folder actions)
+      - done: true
+        action: Create LibraryFilters component (author, subject, series dropdown filters)
+
+  - phase: 3
+    name: Page Implementation
+    status: done
+    items:
+      - done: true
+        action: Build new /library route page (move full grid/list view, add filters)
+      - done: true
+        action: Redesign / (landing) page with QuickFunctions + carousels
+      - done: true
+        action: Update /+layout.svelte nav bar with Menu dropdown and Library link
+      - done: true
+        action: Wire landing page to fetch recent books, recommendations, and genre carousels
+
+  - phase: 4
+    name: Polish & Fixes
+    status: done
+    items:
+      - done: true
+        action: Fix BookDetailSheet modal padding and button spacing
+      - done: true
+        action: Fix UrlImportModal padding and button spacing
+      - done: true
+        action: Ensure mobile-first responsive design across all new components
+      - done: true
+        action: Run build and check for TypeScript errors
+
+notes:
+  - Genre recommendations use subjects table linked via bookSubjects to user's library
+  - Carousel design reuses the existing snap-x scroll pattern from discover page
+  - Library page preserves existing grid/list view toggle and sort controls
+  - Menu dropdown replaces the old Import URL / Scan Folder buttons on landing page
+  - Quick Functions should be visually distinct and thumb-friendly on mobile
+  - Keep the existing UploadZone (drag-and-drop) behavior; quick-functions just provides a button shortcut
+
+discovered: []

@@ -1,0 +1,76 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T11:00:00Z
+
+goal: >
+  Audit the codebase for code smells, structural anti-patterns, and
+  LLM-generated code issues.
+
+why_how: >
+  We will systematically scan the target codebase using available static
+  analysis tools and targeted shell searches, confirm every finding by
+  reading the source file, and produce a severity-ranked report with
+  concrete remediation advice. Low-severity and straightforward issues
+  will be auto-fixed where possible.
+
+expected: >
+  A code-review-report.md containing all findings with file:line
+  references, severity ratings (critical / high / medium / low),
+  confidence levels, and actionable fixes. Critical and high issues
+  are reviewed first.
+
+status: complete          # pending | in_progress | complete
+
+tasks:
+  - phase: 1
+    name: Orient & Static Analysis
+    status: done
+    items:
+      - done: true
+        action: Inventory files and detect languages/frameworks
+      - done: true
+        action: Run available static analysis tools (tsc, eslint, prettier)
+
+  - phase: 2
+    name: Detect Classic Code Smells
+    status: done
+    items:
+      - done: true
+        action: Scan for long methods and god classes
+      - done: true
+        action: Scan for duplicate code blocks
+      - done: true
+        action: Scan for dead code and long parameter lists
+      - done: true
+        action: Scan for switch statements and speculative generality
+
+  - phase: 3
+    name: Detect LLM-Specific Issues
+    status: done
+    items:
+      - done: true
+        action: Check for hallucinated APIs / dependencies
+      - done: true
+        action: Check for hardcoded secrets and SQL injection / XSS vectors
+      - done: true
+        action: Check for missing error handling and deprecated APIs
+      - done: true
+        action: Check for inconsistent naming, boilerplate, and poor tests
+
+  - phase: 4
+    name: Aggregate & Report
+    status: done
+    items:
+      - done: true
+        action: Rank all findings by severity and write code-review-report.md
+      - done: true
+        action: Summarize top priorities and present to user
+
+notes:
+  - Use bash and read only — never invoke imaginary tools
+  - Confirm every finding by reading the source file before reporting it
+  - Do not curl registry APIs in loops; spot-check only suspicious packages
+  - Severity is contextual — a long function in a one-off script is lower priority
+  - Ignore node_modules, .svelte-kit, build/, drizzle/ migrations, isbndb.json
+  - Attempt automated fixes for low-severity or straightforward issues
+
+discovered: []

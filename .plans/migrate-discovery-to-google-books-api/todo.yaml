@@ -1,0 +1,105 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T14:00:00Z
+
+goal: >
+  Migrate all book discovery queries from OpenLibrary to Google Books API with
+  Redis caching, local cover image caching with webp conversion, OpenLibrary
+  fallback, and generic DiscoveryBook type names.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Infrastructure & Dependencies
+    status: done
+    items:
+      - done: true
+        action: Add sharp dependency for webp image conversion
+      - done: true
+        action: Update Dockerfile to install libvips for sharp in Alpine
+      - done: true
+        action: Create Redis cache helper for discovery API results with TTL
+      - done: true
+        action: Create filesystem-based cover image cache directory and helper
+      - done: true
+        action: Add COVERS_CACHE_DIR env variable with sensible default
+
+  - phase: 2
+    name: Generic Types & Rename
+    status: done
+    items:
+      - done: true
+        action: Rename OpenLibraryBook -> DiscoveryBook and OpenLibraryEdition -> DiscoveryEdition in openlibrary.ts
+      - done: true
+        action: Update all imports in router.ts, recommendations.ts, and Svelte components
+      - done: true
+        action: Extract shared discovery types to src/lib/server/discovery/types.ts
+
+  - phase: 3
+    name: Google Books Client
+    status: done
+    items:
+      - done: true
+        action: Implement src/lib/server/discovery/googlebooks.ts with search and ISBN lookup
+      - done: true
+        action: Implement query-level Redis caching (TTL 1 day) and entity-level caching (TTL 30 days)
+      - done: true
+        action: Implement daily Google Books quota tracker in Redis (warn near limit)
+      - done: true
+        action: Implement silent OpenLibrary fallback for empty results and 429 errors
+
+  - phase: 4
+    name: Cover Image Caching
+    status: done
+    items:
+      - done: true
+        action: Implement cover download from Google Books thumbnail URLs
+      - done: true
+        action: Convert downloaded covers to webp using sharp and store in local cache
+      - done: true
+        action: Update DiscoveryBook.coverUrl to point to locally cached cover path
+      - done: true
+        action: Add static file route or build-time copy to serve cached covers
+
+  - phase: 5
+    name: Trending & Recommendations
+    status: done
+    items:
+      - done: true
+        action: Replace getTrendingBooks with curated rotating genre searches via Google Books
+      - done: true
+        action: Keep OpenLibrary as silent fallback for trending when Google Books returns empty
+      - done: true
+        action: Update getRecommendations to use new Google Books client with caching
+
+  - phase: 6
+    name: Integration & Frontend
+    status: done
+    items:
+      - done: true
+        action: Update tRPC router discovery endpoints to use new unified client
+      - done: true
+        action: Update DiscoveryBookModal, discover page, and home page for generic types
+      - done: true
+        action: Verify CoverImage component works with local cached cover URLs
+
+  - phase: 7
+    name: Build & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check and fix any TypeScript errors
+      - done: true
+        action: Run npm run build and confirm success
+      - done: true
+        action: Verify no lint or type issues in renamed files
+
+notes:
+  - Google Books free quota is ~1,000 queries/day. Redis daily counter prevents silent overages.
+  - Trending uses weekly rotating curated queries (bestsellers, award-winning fiction, etc.)
+    to simulate "popular" content since Google Books has no dedicated trending endpoint.
+  - OpenLibrary is kept as a fallback module — not deleted — for resilience.
+  - Cover cache directory defaults to /data/covers; ensure volume mount in docker-compose.
+  - All discovery types become generic so future provider swaps don't require frontend changes.
+
+discovered: []

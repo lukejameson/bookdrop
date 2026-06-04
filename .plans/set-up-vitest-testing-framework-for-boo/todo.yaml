@@ -1,0 +1,67 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T12:00:00Z
+
+goal: >
+  Set up Vitest testing framework for BookDrop and add initial unit tests
+  for the most critical server-side modules.
+
+why_how: >
+  BookDrop has zero test coverage (0 test files). We will install Vitest
+  (the standard choice for SvelteKit), configure it for TypeScript/Svelte,
+  and write focused unit tests for upload validation, auth/session logic,
+  and the scanner utility — the highest-risk areas identified in the audit.
+
+expected: >
+  - `npm test` runs and passes
+  - Tests cover: file upload validation, session create/destroy, and
+    scanner utilities (walkDirectory, computeFileHash)
+  - A test utility for mocking the Drizzle DB client is in place
+
+status: pending
+
+tasks:
+  - phase: 1
+    name: Install & Configure Vitest
+    status: pending
+    items:
+      - done: false
+        action: Install vitest, @vitest/coverage-v8, jsdom or happy-dom
+      - done: false
+        action: Add test script to package.json
+      - done: false
+        action: Create vitest.config.ts with TS/Svelte support
+
+  - phase: 2
+    name: Test Upload Validation
+    status: pending
+    items:
+      - done: false
+        action: Write tests for validateFile (valid/invalid formats, magic bytes)
+      - done: false
+        action: Write tests for metadata extraction helpers (parseBookFilename, parseAuthors)
+
+  - phase: 3
+    name: Test Auth / Session
+    status: pending
+    items:
+      - done: false
+        action: Write tests for createSession and destroySession
+      - done: false
+        action: Write tests for validateSession (valid, expired, missing)
+
+  - phase: 4
+    name: Test Scanner Utilities
+    status: pending
+    items:
+      - done: false
+        action: Write tests for computeFileHash
+      - done: false
+        action: Write tests for walkDirectory (using memfs or temp dir)
+
+notes:
+  - Keep tests fast — no real DB, no real Redis, no real ClamAV
+  - Use in-memory equivalents or mocked modules
+  - Target 70%+ line coverage for the three modules under test
+  - Do NOT write tests for tRPC routers or Svelte components in this pass
+
+discovered: []

@@ -5,7 +5,7 @@ const CLAMAV_PORT = parseInt(process.env.CLAMAV_PORT || '3310', 10);
 
 export function scanFile(buffer: Buffer): Promise<{ clean: boolean; signature?: string }> {
 	return new Promise((resolve, reject) => {
-		const client = createConnection({ host: CLAMAV_HOST, port: CLAMAV_PORT }, () => {
+		const client = createConnection({ host: CLAMAV_HOST, port: CLAMAV_PORT, timeout: 10000 }, () => {
 			const command = Buffer.from('zINSTREAM\0');
 			client.write(command);
 

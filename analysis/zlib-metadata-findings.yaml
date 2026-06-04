@@ -1,0 +1,395 @@
+# Z-Library Metadata Dataset Analysis
+# Generated: 2026-05-25
+# Source: Anna's Archive zlib3 records dump (2024-08-09)
+
+dataset:
+  name: "Anna's Archive Z-Library Metadata"
+  file: "/mnt/ssd/zlib/annas_archive_meta__aacid__zlib3_records__20240809T171652Z--20260211T235731Z.jsonl.seekable.zst"
+  compressed_size_gb: 22.0
+  format: "zstd-compressed JSONL (seekable, 14914 frames)"
+  total_decompressed_gb: 145.6
+  total_records: 102_628_604
+
+record_types:
+  missing_stub:
+    count: 2_871_137
+    percent: 2.8
+    description: "Only contains zlibrary_id and missing flag"
+  complete:
+    count: 99_757_467
+    percent: 97.2
+    description: "Full metadata record"
+
+schema:
+  - field: zlibrary_id
+    type: u64
+    coverage_pct: 100.0
+    description: "Internal Z-Library identifier"
+
+  - field: title
+    type: string
+    coverage_pct: ~100.0
+    description: "Book title"
+
+  - field: author
+    type: string
+    coverage_pct: 99.6
+    description: "Comma-separated author names; 91.3% single-author"
+
+  - field: publisher
+    type: string
+    coverage_pct: ~78.6
+    description: "Publisher name (e.g., ePubLibre, Springer, Routledge)"
+
+  - field: description
+    type: string
+    coverage_pct: ~35.5
+    description: "Book description/blurb; avg 782 chars, median 728, max 15462"
+
+  - field: language
+    type: string
+    coverage_pct: 99.2
+    description: "Full language name (english, spanish, french, etc.)"
+
+  - field: year
+    type: string
+    coverage_pct: ~89.3
+    description: "Publication year as string"
+
+  - field: pages
+    type: string
+    coverage_pct: ~15.0
+    description: "Page count as string"
+
+  - field: extension
+    type: string
+    coverage_pct: ~100.0
+    description: "File format (epub, pdf, mobi, azw3, fb2, etc.)"
+
+  - field: filesize_reported
+    type: u64
+    coverage_pct: ~100.0
+    description: "File size in bytes"
+
+  - field: md5_reported
+    type: string
+    coverage_pct: ~100.0
+    description: "MD5 hash of the file"
+
+  - field: cover_path
+    type: string
+    coverage_pct: 99.2
+    description: "Path to cover image (e.g., /covers/books/.../hash.jpg)"
+
+  - field: isbns
+    type: array[string]
+    coverage_pct: ~43.5
+    description: "Array of ISBN strings (varying completeness)"
+
+  - field: category_id
+    type: string
+    coverage_pct: ~14.8
+    description: "Numeric category code (unknown mapping)"
+
+  - field: series
+    type: string
+    coverage_pct: ~8.5
+    description: "Series name"
+
+  - field: volume
+    type: string
+    coverage_pct: ~3.6
+    description: "Volume number within series"
+
+  - field: edition
+    type: string
+    coverage_pct: ~2.8
+    description: "Edition information"
+
+  - field: date_added
+    type: string
+    coverage_pct: ~100.0
+    description: "Date added to Z-Library (YYYY-MM-DD)"
+
+  - field: date_modified
+    type: string
+    coverage_pct: ~100.0
+    description: "Last modified date (YYYY-MM-DD)"
+
+language_distribution:
+  sample_size: 50000
+  top_languages:
+    - language: spanish
+      pct: 28.4
+    - language: english
+      pct: 19.6
+    - language: french
+      pct: 12.1
+    - language: chinese
+      pct: 11.9
+    - language: italian
+      pct: 5.3
+    - language: catalan
+      pct: 4.2
+    - language: russian
+      pct: 3.4
+    - language: german
+      pct: 2.6
+    - language: korean
+      pct: 1.8
+    - language: portuguese
+      pct: 0.6
+  note: "Sample from early records; distribution may vary later in file"
+
+format_distribution:
+  sample_size: 50000
+  formats:
+    epub: 41.8
+    pdf: 40.3
+    rtf: 7.5
+    mobi: 4.0
+    fb2: 3.0
+    azw3: 1.9
+    lit: 0.7
+    djvu: 0.6
+    txt: 0.04
+    other: 0.1
+
+publication_decades:
+  sample_size: 50000
+  note: "Heavily skewed toward modern publications"
+  decades:
+    "2010s": 17645
+    "2020s": 13729
+    "2000s": 2976
+    "1990s": 1473
+    "1980s": 1071
+    "1970s": 1011
+    "1960s": 701
+    "1950s": 652
+    "1940s": 224
+    "1930s": 232
+    "pre-1930s": 612
+
+top_publishers:
+  sample_size: 50000
+  publishers:
+    - name: "ePubLibre"
+      count: 4027
+    - name: "ePUBCat"
+      count: 1195
+    - name: "CBETA"
+      count: 866
+    - name: "ООО «ЛитРес», www.litres.ru"
+      count: 780
+    - name: "ePubGratis"
+      count: 545
+    - name: "上海译文出版社"
+      count: 240
+    - name: "Einaudi"
+      count: 218
+    - name: "中信出版集团"
+      count: 211
+    - name: "John Wiley & Sons"
+      count: 200
+    - name: "Routledge"
+      count: 190
+    - name: "Penguin Random House Grupo Editorial España"
+      count: 171
+    - name: "北京联合出版公司"
+      count: 158
+    - name: "Springer"
+      count: 157
+
+english_filter_results:
+  input: "English + complete records (no missing stub)"
+  total_scanned: 102_628_604
+  missing_records: 2_871_137
+  complete_records: 99_757_467
+  english_plus_complete:
+    count: 58_922_945
+    pct_of_total: 57.4
+    pct_of_complete: 59.1
+  field_coverage:
+    description: 16.9
+    isbn: 88.1
+    publisher: 23.9
+    year: 92.8
+    series: 7.2
+    category_id: 13.9
+
+english_rich_subset:
+  filter: "English + complete + non-empty description"
+  count: 9_952_365
+  pct_of_total: 9.7
+  field_coverage:
+    description: 100.0
+    isbn: 74.6
+    publisher: 88.3
+    year: 92.7
+    series: 22.8
+    category_id: 54.5
+
+gbooks_comparison:
+  note: "Google Books metadata from Anna's Archive in /mnt/ssd/gbook"
+  file: "annas_archive_meta__aacid__gbooks_records__20240920T051416Z--20240920T051416Z.jsonl.seekable.zst"
+  compressed_size_gb: 9.6
+  decompressed_gb: 45.3
+  frames: 4644
+  total_records: 112_770_557
+  analysis_throughput: "2.6M rec/s on 8 cores"
+  fields:
+    - field: id
+      coverage_pct: 100.0
+      description: "Google Books volume ID"
+    - field: etag
+      coverage_pct: 100.0
+      description: "Internal revision token"
+    - field: title
+      coverage_pct: 100.0
+      description: "Book title"
+    - field: subtitle
+      coverage_pct: 38.3
+      description: "Subtitle (often null)"
+    - field: authors
+      coverage_pct: 82.8
+      description: "Array of author names"
+    - field: pageCount
+      coverage_pct: 84.7
+      description: "Page count as integer"
+    - field: language
+      coverage_pct: 100.0
+      description: "ISO 639-1 code (en, de, fr, etc.)"
+    - field: publishedDate
+      coverage_pct: 97.2
+      description: "Publication date (YYYY or YYYY-MM-DD or YYYY-MM)"
+    - field: printType
+      coverage_pct: 100.0
+      description: "BOOK or MAGAZINE"
+    - field: industryIdentifiers
+      coverage_pct: 99.1
+      description: "Array of {type, identifier} — ISBN_10, ISBN_13, ISSN, OTHER"
+  field_coverage:
+    title: 100.0
+    subtitle: 38.3
+    authors: 82.8
+    pageCount: 84.7
+    language: 100.0
+    publishedDate: 97.2
+    printType: 100.0
+    industryIdentifiers: 99.1
+  print_type:
+    BOOK: 112_732_756
+    MAGAZINE: 35_751
+  missing_fields:
+    - description
+    - categories
+    - averageRating
+    - ratingsCount
+    - publisher
+    - imageLinks
+  language_distribution:
+    en: {count: 54733446, pct: 48.5, note: "ISO code 'en'"}
+    de: {count: 10758140, pct: 9.5}
+    fr: {count: 8175845, pct: 7.2}
+    other: {count: 7764229, pct: 6.9}
+    es: {count: 5484395, pct: 4.9}
+    zh-CN: {count: 4405922, pct: 3.9}
+    it: {count: 3677407, pct: 3.3}
+    ja: {count: 3418341, pct: 3.0}
+    ru: {count: 2664498, pct: 2.4}
+    nl: {count: 1959413, pct: 1.7}
+    ko: {count: 1470670, pct: 1.3}
+    pl: {count: 1260176, pct: 1.1}
+    ar: {count: 1163853, pct: 1.0}
+  publication_decades_top:
+    "2010s": {count: 24824656, pct: 22.0}
+    "2000s": {count: 14507690, pct: 12.9}
+    "1990s": {count: 11233368, pct: 10.0}
+    "2020s": {count: 10020009, pct: 8.9}
+    "1980s": {count: 8914518, pct: 7.9}
+    "1970s": {count: 7178248, pct: 6.4}
+    "1960s": {count: 5200349, pct: 4.6}
+    "1950s": {count: 3178063, pct: 2.8}
+  english_subset_estimate:
+    records: 54733446
+    pct_of_total: 48.5
+    raw_uncompressed_gb: 13.7
+    parquet_zstd_gb: 3.3
+  assessment: "Minimal metadata — ISBN lookup + page counts + dates only"
+
+enrichment_recommendation:
+  strategy: "Join Z-Lib English (88.1% ISBN, ~52M) with GBooks English (99.1% ISBN, ~54.3M) on ISBN"
+  match_rate: "~42M records will match on ISBN (both English subsets)"
+  value_added:
+    - "pageCount: gbooks 84.7% coverage vs zlib ~15% — adds pages to ~42M records"
+    - "publishedDate: gbooks has month/day precision vs zlib year-only"
+    - "subtitle: gbooks 38.3% coverage — useful for disambiguation"
+    - "Google Books volume ID for preview/deep linking"
+  not_added:
+    - "Neither dataset has: categories, descriptions, ratings"
+    - "gbooks has no publisher field"
+  storage:
+    gbooks_en_raw: "~13.7 GB uncompressed ~250 bytes/record"
+    gbooks_en_parquet: "~3.3 GB Parquet with zstd compression"
+    gbooks_en_zst_jsonl: "~7.5 GB (similar to zlib ratio)"
+  net_assessment: "Worth doing — page counts + subtitle on ~42M records for ~3 GB of storage"
+
+recommendation_system_assessment:
+  strengths:
+    - "~59M English metadata records (massive catalog)"
+    - "~10M records with descriptions (content-based recommendations possible)"
+    - "Cover image paths available for 99% of records"
+    - "Series/volume data for ~7% (next-in-series recommendations)"
+    - "Publisher data for ~24% (publisher-based similarity)"
+    - "File format data (can filter by epub/pdf availability)"
+  gaps:
+    - "No user ratings (no collaborative filtering)"
+    - "No genre/category taxonomy"
+    - "No download counts or popularity signals"
+    - "No user behavior data"
+  recommended_supplements:
+    - "UCSD Goodreads Book Graph (225M interactions, ratings, shelves, reviews)"
+    - "Amazon Reviews 2023 Books category (also-bought graphs)"
+    - "OpenLibrary dumps (category/subject enrichment)"
+  viable_approaches:
+    content_based:
+      description: "Description embeddings + author/publisher/series similarity"
+      quality: "Good for 'more like this' style recommendations"
+    hybrid:
+      description: "Content-based + Goodreads collaborative filtering"
+      quality: "Strong — the real target"
+    cold_start:
+      description: "Browsable catalog with popularity/recency ranking"
+      quality: "Adequate for discovery browsing"
+
+conversion_results:
+  output_directory: "/mnt/ssd/books/"
+  zlib_en:
+    file: "zlib_en.parquet"
+    rows: 58922944
+    size_gb: 6.9
+    columns: 19
+    format: "Parquet with zstd column compression"
+  gbooks_en:
+    file: "gbooks_en.parquet"
+    rows: 54733449
+    size_gb: 3.6
+    columns: 10
+    format: "Parquet with zstd column compression"
+  total_disk_gb: 10.5
+  isbn_join_potential:
+    zlib_with_isbn: 51914961
+    gbooks_with_isbn: 54340743
+    estimated_matches: "~42M (high overlap on ISBN)"
+
+query_layer:
+  cli: "scripts/query-books.sh"
+  typescript: "src/lib/query-books.ts"
+  npm_dependency: "duckdb"
+  operations:
+    - "ISBN lookup: < 1s (string contains)"
+    - "Author search: ~9s (ILIKE full scan, needs FTS)"
+    - "Title search: ~10s (ILIKE full scan)"
+    - "Stats: < 1s"
+    - "Enrich: < 1s (single row join)"

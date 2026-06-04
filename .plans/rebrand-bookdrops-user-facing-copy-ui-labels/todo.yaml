@@ -1,0 +1,78 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T09:30:00Z
+
+goal: >
+  Rebrand BookDrop's user-facing copy, UI labels, and frontend state from an
+  "upload portal" framing to a "book discovery and library platform" framing,
+  while preserving all functional upload/download/import code.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: App Identity — Meta Tags & Manifest
+    status: done
+    items:
+      - done: true
+        action: Update src/app.html meta description from "personal book upload portal" to discovery/library framing
+      - done: true
+        action: Update static/manifest.json description from "Personal book upload portal"
+
+  - phase: 2
+    name: UI Labels & Empty State Copy
+    status: done
+    items:
+      - done: true
+        action: QuickFunctions.svelte — rename "Upload" button label to "Add Book"
+      - done: true
+        action: BookGrid.svelte — update default emptyMessage to discovery/library framing
+      - done: true
+        action: UploadZone.svelte — update drop-zone copy to neutral "add books" language
+      - done: true
+        action: library/+page.svelte — update empty state messages (filtered and unfiltered)
+      - done: true
+        action: +page.svelte (home) — update "My Library" empty message to emphasize discovery/download
+
+  - phase: 3
+    name: Frontend State Variable Renames
+    status: done
+    items:
+      - done: true
+        action: library/+page.svelte — rename uploading → adding, uploadStatus → addStatus
+      - done: true
+        action: +page.svelte (home) — rename uploadStatus → addStatus, handleUpload → handleAddBook
+      - done: true
+        action: QuickFunctions.svelte — rename onUpload prop → onAddBook
+      - done: true
+        action: UploadZone.svelte — rename onUpload prop → onAddBook
+      - done: true
+        action: Propagate all renamed props and handlers across parent/child references
+
+  - phase: 4
+    name: Backend Copy & Comments
+    status: done
+    items:
+      - done: true
+        action: isbndb.ts — existing header already discovery-focused; no changes needed
+      - done: true
+        action: worker.ts — only inline reference is queue job name comment, which stays as-is
+
+  - phase: 5
+    name: Build & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check for TypeScript/Svelte type validation
+      - done: true
+        action: Run npm run build and fix any errors
+      - done: true
+        action: Do a final grep sweep for any remaining "upload portal" or "book upload" user-facing strings
+
+notes:
+  - Upload functionality is NOT being removed — only the branding/messaging around it.
+  - DB columns (uploadedAt, source enum values, etc.) and API routes (/api/upload) stay as-is.
+  - Queue job names (process-upload) and module paths ($lib/server/upload/) stay as-is.
+  - The app name "BookDrop" itself is preserved.
+  - Variable renames in Svelte components are non-breaking since they're local state/props.
+
+discovered: []

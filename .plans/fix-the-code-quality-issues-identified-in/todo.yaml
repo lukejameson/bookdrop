@@ -1,0 +1,70 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T12:30:00Z
+
+goal: >
+  Fix the code-quality issues identified in the audit: Svelte warnings,
+  aggressive polling, API error handling, type safety, and structural
+  refactoring (router split, worker extraction, deduplication).
+
+why_how: >
+  We will work from quick wins (Svelte fixes, polling, comments) through
+  medium refactors (type safety, deduplication) to large structural
+  changes (router split, worker extraction). Each change is verified
+  with npm run check / npm run build.
+
+expected: >
+  svelte-check warnings eliminated, tsc --noEmit clean, reduced
+  duplication, domain-split tRPC router, modular worker handlers,
+  and safer API route error handling.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Quick Wins
+    status: done
+    items:
+      - done: true
+        action: Fix CoverImage.svelte non-reactive src warning
+      - done: true
+        action: Fix BookDetailSheet.svelte a11y click warning
+      - done: true
+        action: Fix UrlImportModal.svelte inputRef reactivity warning
+      - done: true
+        action: Remove 10-second polling from library/+page.svelte
+      - done: true
+        action: Add try/catch error handling to API routes (upload, download)
+      - done: true
+        action: Remove obvious inline comments (metadata-write, cover-cache)
+
+  - phase: 2
+    name: Type Safety & DRY
+    status: done
+    items:
+      - done: true
+        action: Replace as any casts in metadata-write.ts with proper Drizzle types
+      - done: true
+        action: Refactor upsertBookMetadata repetitive field-check loops
+      - done: true
+        action: Add strict types to openlibrary.ts (replace any with interfaces)
+      - done: true
+        action: Extract shared pollJob / addStatus logic into lib/stores/jobPoll.ts
+
+  - phase: 3
+    name: Structural Refactoring
+    status: done
+    items:
+      - done: true
+        action: Split router.ts into domain sub-routers (book, discovery, upload, queue)
+      - done: true
+        action: Extract worker.ts handlers into queue/handlers/ modules
+      - done: true
+        action: Replace worker switch with dispatcher map
+
+notes:
+  - Run npm run check after every batch of changes
+  - Run npm run build before finishing
+  - Do not modify .env
+  - Do not add tests
+
+discovered: []

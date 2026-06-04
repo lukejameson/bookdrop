@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan — BookDrop</title>
+<style>
+  :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+          --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
+          --purple: #7c3aed; --amber: #d97706; --red: #dc2626; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px;
+           border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #f1f5f9; color: #64748b; }
+  .badge-active  { background: #dbeafe; color: #2563eb; }
+  .badge-done    { background: #dcfce7; color: #16a34a; }
+
+  /* Goal */
+  .goal { background: #ecfeff; border-left: 4px solid var(--cyan); padding: 1rem 1.25rem;
+          border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 1.25rem;
+          font-size: 1.05rem; line-height: 1.55; }
+  .goal::before { content: "🎯 "; font-size: 1.15rem; }
+
+  /* Progress */
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem;
+                    color: var(--muted); margin-bottom: 0.35rem; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--blue));
+                   border-radius: 99px; transition: width 0.4s ease; }
+
+  /* Info boxes */
+  .info-box { border-radius: 0 var(--radius) var(--radius) 0; padding: 1rem 1.25rem;
+              margin-bottom: 1.25rem; font-size: 0.97rem; line-height: 1.55; }
+  .info-box h3 { font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
+  .whyhow-box { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .whyhow-box h3 { color: var(--blue); }
+  .expected-box { background: #f0fdf4; border-left: 4px solid var(--green); }
+  .expected-box h3 { color: var(--green); }
+
+  /* Phases */
+  .phase { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+           padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .phase h2 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .phase-icon { font-size: 1.1rem; line-height: 1; }
+  .task-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.95rem; }
+  .task-row input[type="checkbox"] { accent-color: var(--cyan); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .task-row.done label { text-decoration: line-through; color: var(--muted); }
+
+  /* Notes & Discovered */
+  .notes-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius);
+               padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--amber); display: flex; align-items: center; gap: 0.4rem; }
+  .notes-box ul { list-style: disc; margin-left: 1.25rem; font-size: 0.9rem; color: #78350f; }
+  .discovered-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius);
+                    padding: 1rem 1.25rem; margin-top: 1rem; }
+  .discovered-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--red); display: flex; align-items: center; gap: 0.4rem; }
+  .discovered-box .task-row label { color: #991b1b; }
+  .empty-state { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 0.25rem 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>&#x1F4CB; Plan — BookDrop</h1>
+  <!-- STATUS: active -->
+  <p class="meta">Generated: 2026-05-22 &middot; Status: <span class="badge badge-pending">pending</span></p>
+</header>
+
+<!-- GOAL -->
+<div class="goal">Build an LLM-driven curation layer for the discover page that feeds rule-based candidate books to an OpenRouter model, returns a ranked curated list with explanations, caches results in Postgres per section type, and exposes per-section refresh buttons so users can regenerate on demand. Support user-selectable models via OpenRouter's model list.</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-label"><span>Progress</span><span>0 / 18</span></div>
+  <div class="progress-bar"><div class="progress-fill" style="width: 0%;"></div></div>
+</div>
+
+<!-- WHY & HOW -->
+<div class="info-box whyhow-box">
+  <h3><span class="section-icon">💡</span> Why &amp; How</h3>
+  <p>The current recommendations are purely rule-based (author/subject overlap) and cannot reason thematically or cross-genre. By feeding candidate metadata to a cheap LLM (Haiku, GPT-4o-mini, or any OpenRouter model), we get intelligent curation with "why" explanations at very low cost. Results are cached in a Postgres table per section type and invalidated only when the user clicks refresh, keeping latency fast on repeat views. A user-facing model selector fetches the live OpenRouter model list and stores the preference per session.</p>
+</div>
+
+<!-- EXPECTED -->
+<div class="info-box expected-box">
+  <h3><span class="section-icon">🎁</span> Expected Outcome</h3>
+  <p>Each discovery carousel (Top Authors, Genres, Series, Publishers) can optionally route through LLM curation. A cached curated list is served from Postgres on subsequent loads. A refresh icon on each section regenerates that section only. Users can pick any available OpenRouter model from a dropdown. All data flows through tRPC endpoints, type-safe end-to-end. Build and type-check pass cleanly.</p>
+</div>
+
+<!-- PHASE: 1 (status: pending) -->
+<div class="phase">
+  <h2><span class="phase-icon">⏳</span> Phase 1: Infrastructure — Schema, Env, OpenRouter Client <span class="badge badge-pending">pending</span></h2>
+  <div class="task-row"><input type="checkbox" disabled><label>Add OPENROUTER_API_KEY to .env and validation</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add llmRecommendations table to schema (type, model, seed, data JSON, createdAt, expiresAt)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Create drizzle migration for new table</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Create src/lib/server/discovery/openrouter.ts client (fetch models, send completion, parse JSON)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Create src/lib/server/discovery/openrouter-models.ts (cached model list fetcher)</label></div>
+</div>
+
+<!-- PHASE: 2 (status: pending) -->
+<div class="phase">
+  <h2><span class="phase-icon">⏳</span> Phase 2: Core Curation Engine <span class="badge badge-pending">pending</span></h2>
+  <div class="task-row"><input type="checkbox" disabled><label>Create src/lib/server/discovery/llm-curator.ts (build prompt from candidates + library stats, call OpenRouter, parse ranked list)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add cache read/write helpers in llm-curator.ts (hit Postgres first, miss → call LLM → store)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Define LLM output schema (zod) for ranked books with reason field</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add fallback to rule-based results if LLM call fails or returns invalid JSON</label></div>
+</div>
+
+<!-- PHASE: 3 (status: pending) -->
+<div class="phase">
+  <h2><span class="phase-icon">⏳</span> Phase 3: Backend — tRPC Endpoints <span class="badge badge-pending">pending</span></h2>
+  <div class="task-row"><input type="checkbox" disabled><label>Add discovery.getModels endpoint (returns cached OpenRouter model list)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add discovery.getCuratedRecommendations endpoint (type, model?, seed?, useCache?)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add discovery.refreshCuratedSection endpoint (type, model?) — invalidate + regenerate</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Wire llm-curator into existing getUserTopAuthorBooks, getUserTopSubjectBooks, etc. behind a useLlm flag</label></div>
+</div>
+
+<!-- PHASE: 4 (status: pending) -->
+<div class="phase">
+  <h2><span class="phase-icon">⏳</span> Phase 4: Frontend — Model Selector &amp; Refresh UI <span class="badge badge-pending">pending</span></h2>
+  <div class="task-row"><input type="checkbox" disabled><label>Create ModelSelector.svelte dropdown (fetches models, stores selection in localStorage)</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Update DiscoverySection.svelte with refresh button, loading state, and "why" tooltip</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Update discover/+page.svelte to load curated sections with per-section refresh</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Add section header that shows "Curated by {model}" badge when LLM was used</label></div>
+</div>
+
+<!-- PHASE: 5 (status: pending) -->
+<div class="phase">
+  <h2><span class="phase-icon">⏳</span> Phase 5: Polish &amp; Verify <span class="badge badge-pending">pending</span></h2>
+  <div class="task-row"><input type="checkbox" disabled><label>Run npm run check and fix any type errors</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Run npm run build and verify it succeeds</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Test OpenRouter integration with mock/stub if key not available</label></div>
+  <div class="task-row"><input type="checkbox" disabled><label>Review error boundaries and loading states for all new UI paths</label></div>
+</div>
+
+<!-- NOTES -->
+<div class="notes-box">
+  <h3><span class="section-icon">📝</span> Notes</h3>
+  <ul>
+    <li>OpenRouter API key must never be committed; only referenced via env</li>
+    <li>Model list cached for 1 hour to avoid excessive API calls</li>
+    <li>LLM recommendations cached for 24 hours unless refreshed</li>
+    <li>Prompt must include explicit "return ONLY valid JSON array" instruction</li>
+    <li>Cheap models (Haiku, GPT-4o-mini) recommended; user can override</li>
+    <li>Per-section refresh keeps UX responsive — only one carousel reloads</li>
+    <li>Fallback to rule-based results on any LLM failure to prevent empty states</li>
+  </ul>
+</div>
+
+<!-- DISCOVERED (hidden if empty) -->
+<!-- No discovered tasks yet -->
+
+</body>
+</html>

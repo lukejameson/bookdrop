@@ -8,12 +8,14 @@
 		books: items,
 		loading,
 		viewMode = 'grid',
-		onSelect
+		onSelect,
+		emptyMessage = 'No books yet. Search for books to download or add your own.'
 	}: {
 		books: InferSelectModel<typeof books>[];
 		loading: boolean;
 		viewMode?: string;
 		onSelect: (book: InferSelectModel<typeof books>) => void;
+		emptyMessage?: string;
 	} = $props();
 </script>
 
@@ -48,7 +50,7 @@
 		<svg class="w-12 h-12 text-slate-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 			<path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
 		</svg>
-		<p class="text-slate-500 text-sm">No books yet. Upload or import one!</p>
+		<p class="text-slate-500 text-sm">{emptyMessage}</p>
 	</div>
 {:else if viewMode === 'list'}
 	<div class="space-y-2">

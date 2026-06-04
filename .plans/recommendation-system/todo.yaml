@@ -1,0 +1,67 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T09:10:00Z
+
+goal: >
+  Add a "Recommended for You" section to the discover page that surfaces books
+  related to the user's existing library, using author-based Open Library lookups
+  to find other works by authors they already own, displayed before any search query.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Server-Side Recommendation Engine
+    status: done
+    items:
+      - done: true
+        action: Create src/lib/server/discovery/recommendations.ts with getRecommendations function
+      - done: true
+        action: Query local library for enriched books and extract unique authors
+      - done: true
+        action: Search Open Library for other works by those authors (up to 3 authors)
+      - done: true
+        action: Deduplicate results and exclude books already in the library by title+author
+      - done: true
+        action: Score and cap results to ~12 items with stable ordering
+
+  - phase: 2
+    name: tRPC Endpoint
+    status: done
+    items:
+      - done: true
+        action: Add discovery.getRecommendations query to the tRPC router
+      - done: true
+        action: Wire the recommendation engine into the endpoint with proper error handling
+
+  - phase: 3
+    name: UI — Recommendations Section
+    status: done
+    items:
+      - done: true
+        action: Fetch recommendations on page mount in discover/+page.svelte
+      - done: true
+        action: Add "Recommended for You" section with horizontal grid above search
+      - done: true
+        action: Re-use existing book card styling and format-picker modal interaction
+      - done: true
+        action: Hide recommendations when a search is active; restore on clear
+
+  - phase: 4
+    name: Build & Verification
+    status: done
+    items:
+      - done: true
+        action: Run npm run build and fix TypeScript errors
+      - done: true
+        action: Verify recommendations populate when the library has books with authors
+      - done: true
+        action: Confirm already-owned books are filtered out of recommendations
+
+notes:
+  - Uses author-based lookups against Open Library's search.json (no extra API keys)
+  - No DB schema changes required — works with existing title/author columns
+  - Results are deduplicated using the same normalizeTitle + normalizeAuthor logic already in openlibrary.ts
+  - Recommendations are hidden during active search to keep the UI focused
+  - If the library is empty or has no authors, the section shows an empty state
+
+discovered: []

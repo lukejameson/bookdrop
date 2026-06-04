@@ -1,0 +1,84 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T21:05:00Z
+
+goal: >
+  Review and improve BookDrop's UI/UX to make navigation, discovery,
+  library management, and book actions intuitive and consistent.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Navigation & Information Architecture
+    status: done
+    items:
+      - done: true
+        action: Remove redundant nav links from QuickFunctions (keep Search + Upload only)
+      - done: true
+        action: Rename NavMenuDropdown "Menu" to explicit actions or merge into QuickFunctions
+      - done: true
+        action: Add a visible UploadZone dropzone to the home page (not just hidden file input)
+
+  - phase: 2
+    name: Discover Page — Search-First Layout
+    status: done
+    items:
+      - done: true
+        action: Move search bar to the top of Discover page, above Recommendations/Popular
+      - done: true
+        action: Remove self-referential "Discover Books →" link on the Discover page
+      - done: true
+        action: Preserve search query in URL and show results inline without hiding the search input
+
+  - phase: 3
+    name: Home Page Flow
+    status: done
+    items:
+      - done: true
+        action: Visually distinguish "My Library" carousel from discovery carousels
+      - done: true
+        action: Improve empty state copy and add actionable guidance when library is empty
+      - done: true
+        action: Add "See all →" link from home My Library carousel to /library
+
+  - phase: 4
+    name: Library Page UX
+    status: done
+    items:
+      - done: true
+        action: Add pagination or "Load more" controls for libraries over 50 books
+      - done: true
+        action: Add empty state message when filters return no results
+      - done: true
+        action: Keep filter dropdowns but add a filter badge count for clarity
+
+  - phase: 5
+    name: Book Detail Sheet — Primary Actions
+    status: done
+    items:
+      - done: true
+        action: Add "Download / Open File" button to BookDetailSheet (primary CTA)
+      - done: true
+        action: Move Delete button into a secondary menu or confirmation pattern
+      - done: true
+        action: Improve edit mode layout with cover preview and better field grouping
+
+  - phase: 6
+    name: Consistency & Polish
+    status: done
+    items:
+      - done: true
+        action: Standardize empty states across all carousels, lists, and pages
+      - done: true
+        action: Ensure all modals/sheets have consistent close behavior and mobile bottom-sheet sizing
+      - done: true
+        action: Run npm run build and verify no UI regressions
+
+notes:
+  - No book reader is needed — external apps handle reading.
+  - Target user is a self-hoster who wants power features accessible but not overwhelming.
+  - Keep existing Tailwind + Svelte 5 runes patterns — no new dependencies.
+  - All changes must maintain mobile responsiveness.
+  - The download queue will get a dedicated page in a future plan; this plan only improves nav visibility.
+
+discovered: []

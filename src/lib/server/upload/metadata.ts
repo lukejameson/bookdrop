@@ -9,6 +9,29 @@ export interface ExtractedMetadata {
 	isbn?: string;
 }
 
+export function parseAuthors(authorString: string | null | undefined): string[] {
+	if (!authorString) return [];
+	const parts = authorString
+		.replace(/\s+and\s+/gi, ',')
+		.replace(/\s*&\s*/g, ',')
+		.replace(/\s*;\s*/g, ',')
+		.replace(/\s*\/\s*/g, ',')
+		.split(',');
+
+	const seen = new Set<string>();
+	const results: string[] = [];
+
+	for (const part of parts) {
+		const name = part.trim().replace(/\s+/g, ' ');
+		if (name.length > 1 && !seen.has(name.toLowerCase())) {
+			seen.add(name.toLowerCase());
+			results.push(name);
+		}
+	}
+
+	return results;
+}
+
 const BOGUS_VALUES = new Set([
 	'administrateur',
 	'administrator',

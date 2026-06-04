@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan — Dataset Conversion</title>
+<style>
+  :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+          --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
+          --purple: #7c3aed; --amber: #d97706; --red: #dc2626; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); max-width: 860px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px;
+           border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #f1f5f9; color: #64748b; }
+  .badge-active  { background: #dbeafe; color: #2563eb; }
+  .badge-done    { background: #dcfce7; color: #16a34a; }
+
+  .goal { background: #ecfeff; border-left: 4px solid var(--cyan); padding: 1rem 1.25rem;
+          border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 1.25rem;
+          font-size: 1.05rem; line-height: 1.55; }
+  .goal::before { content: "🎯 "; font-size: 1.15rem; }
+
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem;
+                    color: var(--muted); margin-bottom: 0.35rem; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--blue));
+                   border-radius: 99px; transition: width 0.4s ease; }
+
+  .info-box { border-radius: 0 var(--radius) var(--radius) 0; padding: 1rem 1.25rem;
+              margin-bottom: 1.25rem; font-size: 0.97rem; line-height: 1.55; }
+  .info-box h3 { font-size: 0.95rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.4rem; }
+  .whyhow-box { background: #eff6ff; border-left: 4px solid var(--blue); }
+  .whyhow-box h3 { color: var(--blue); }
+  .expected-box { background: #f0fdf4; border-left: 4px solid var(--green); }
+  .expected-box h3 { color: var(--green); }
+
+  .phase { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+           padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .phase h2 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .phase-icon { font-size: 1.1rem; line-height: 1; }
+  .task-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.95rem; }
+  .task-row input[type="checkbox"] { accent-color: var(--cyan); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .task-row.done label { text-decoration: line-through; color: var(--muted); }
+
+  .notes-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius);
+               padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--amber); display: flex; align-items: center; gap: 0.4rem; }
+  .notes-box ul { list-style: disc; margin-left: 1.25rem; font-size: 0.9rem; color: #78350f; }
+  .discovered-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius);
+                    padding: 1rem 1.25rem; margin-top: 1rem; }
+  .discovered-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--red); display: flex; align-items: center; gap: 0.4rem; }
+  .discovered-box .task-row label { color: #991b1b; }
+  .empty-state { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 0.25rem 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>&#x1F4E6; Plan — Dataset Conversion</h1>
+  <!-- STATUS: active -->
+  <p class="meta">Generated: 2026-05-25 &middot; Status: <span class="badge badge-done">complete</span></p>
+</header>
+
+<!-- GOAL -->
+<div class="goal">Convert both Z-Library (~59M English) and Google Books (~55M English) metadata to Parquet files queryable via DuckDB at /mnt/ssd/books/.</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-label"><span>Progress</span><span>16 / 16</span></div>
+  <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
+</div>
+
+<!-- WHY & HOW -->
+<div class="info-box whyhow-box">
+  <h3><span class="section-icon">💡</span> Why &amp; How</h3>
+  <p>The raw datasets are zstd-compressed JSONL totalling 32 GB. They need to stay compressed on disk but be instantly queryable for the book recommendation system. Parquet with zstd per-column compression achieves this — DuckDB queries Parquet directly with no import step. The enrichment (page counts, dates from gbooks) happens at query time via ISBN JOIN, keeping datasets independent and avoiding duplication.</p>
+</div>
+
+<!-- EXPECTED -->
+<div class="info-box expected-box">
+  <h3><span class="section-icon">🎁</span> Expected Outcome</h3>
+  <p>Two Parquet files at <code>/mnt/ssd/books/zlib_en.parquet</code> (~10 GB) and <code>/mnt/ssd/books/gbooks_en.parquet</code> (~3 GB). A DuckDB CLI or TypeScript query layer on top that can look up books by ISBN, filter by field presence, and join the two datasets. The existing Rust tool gains Parquet writing capability and a gbooks-specific filtering mode.</p>
+</div>
+
+<!-- PHASES -->
+
+<!-- PHASE: 1 (status: done) -->
+<div class="phase">
+  <h2><span class="phase-icon">✅</span> Phase 1: Parquet Writing in Rust Tool <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add parquet + arrow crates to Cargo.toml</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add gbooks schema support to zstd-jsonl-filter (--schema flag)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Implement streaming Parquet writer (RowGroupWriter, batch flush)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Test with small sample output from both datasets</label></div>
+</div>
+
+<!-- PHASE: 2 (status: done) -->
+<div class="phase">
+  <h2><span class="phase-icon">✅</span> Phase 2: Convert Z-Library → English Parquet <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run filter tool: English only, all fields, output Parquet to /mnt/ssd/books/zlib_en.parquet</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify row count (58.9M) and file size (6.9 GB)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Validate schema — all 19 zlib fields present and typed correctly</label></div>
+</div>
+
+<!-- PHASE: 3 (status: done) -->
+<div class="phase">
+  <h2><span class="phase-icon">✅</span> Phase 3: Convert Google Books → English Parquet <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run filter tool: English (en), all fields, output Parquet to /mnt/ssd/books/gbooks_en.parquet</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify row count (54.7M) and file size (3.5 GB)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Validate schema — all 10 gbooks fields present and typed correctly</label></div>
+</div>
+
+<!-- PHASE: 4 (status: done) -->
+<div class="phase">
+  <h2><span class="phase-icon">✅</span> Phase 4: DuckDB Query Layer <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Install DuckDB CLI and test direct Parquet queries</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Create query script that joins zlib+gbooks on ISBN for enriched lookups</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Benchmark: ISBN lookup, author search, description-based filter</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add DuckDB as npm dependency for TypeScript query layer</label></div>
+</div>
+
+<!-- PHASE: 5 (status: done) -->
+<div class="phase">
+  <h2><span class="phase-icon">✅</span> Phase 5: Verification &amp; Documentation <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run full pass: recount rows in both Parquet files to match earlier stats</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Log final disk sizes of all files under /mnt/ssd/books/</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update analysis/zlib-metadata-findings.yaml with final file sizes + query examples</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify ISBN join rate between zlib and gbooks (expect ~42M matches)</label></div>
+</div>
+
+<!-- NOTES -->
+<div class="notes-box">
+  <h3><span class="section-icon">📝</span> Notes</h3>
+  <ul>
+    <li>zstd compression level 3 is fast and yields good ratios for Parquet</li>
+    <li>Stream batch size of 100K rows for Parquet to balance memory and I/O</li>
+    <li>Only 88% of zlib English records have ISBNs; 12% won't join with gbooks</li>
+    <li>DuckDB handles Parquet natively with read_parquet() — no CREATE TABLE needed</li>
+  </ul>
+</div>
+
+<!-- DISCOVERED (hidden if empty) -->
+<!-- No discovered tasks yet -->
+
+</body>
+</html>

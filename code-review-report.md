@@ -1,0 +1,143 @@
+# Code Review Report
+
+**Target:** bookdrop/
+**Languages:** TypeScript + Svelte 5 (runes mode)
+**Date:** 2026-05-26
+
+## Executive Summary
+
+- Total files scanned: 67 (48 `.ts` + 19 `.svelte`)
+- Total issues found: 7
+  - Critical: 0
+  - High: 2
+  - Medium: 3
+  - Low: 2
+
+The codebase is in good shape for deployment. No hardcoded secrets, no SQL injection vectors, TypeScript compiles clean. The main concerns are memory usage on large file downloads/uploads and leftover dead code from the LLM curation removal.
+
+---
+
+## Findings
+
+### 🔴 Missing error guard in hooks
+
+**Severity:** high
+**Files:** `src/hooks.server.ts:10`
+**Confidence:** high
+
+`validateSession()` is called without error handling in the global server hook. If the DB connection drops or `validateSession` throws, every request will 500.
+
+**Remediation:** Wrap in try/catch:
+```typescript
+event.locals.user = sessionId ? await validateSession(sessionId).catch(() => null) : null;
+```
+
+---
+
+### 🔴 Large file downloads loaded entirely in memory
+
+**Severity:** high
+**Files:** `src/routes/api/download/[id]/+server.ts:47`
+**Confidence:** high
+
+The download endpoint reads the entire file into a `Buffer`, then creates a `new Uint8Array` in-memory response. For a 100MB epub, this allocates 200MB+ of V8 heap. Under concurrent requests this will OOM.
+
+Similarly, `src/routes/api/upload/+server.ts:18` loads the entire upload into memory before writing to disk.
+
+**Remediation:** Stream the file using `fs.createReadStream` → `new Response(stream)` for downloads. For uploads, pipe the request body directly to a write stream instead of buffering.
+
+---
+
+### 🟡 Dead code from LLM curation removal
+
+**Severity:** medium
+**Files:** `src/routes/discover/+page.svelte:46,100-109,162-190`
+**Confidence:** high
+
+After removing ModelSelector and the LLM curation system, the discover page retains:
+- `selectedModel` state variable (line 46) — always `''`
+- `$effect` watching `selectedModel` (lines 100-109) — fires once on mount, triggers 4 redundant API calls
+- `forceRefresh` branches in `loadTopAuthors/SSubjects/SeriesContinuations/Publishers` — dead code path
+- `selectedModel` checks inside those functions — always false
+
+**Remediation:** Remove `selectedModel`, the `$effect`, and simplify the load functions to single-path. All API calls already have non-`forceRefresh` fallbacks that work fine.
+
+---
+
+### 🟡 Download endpoint reads file on every request
+
+**Severity:** medium
+**Files:** `src/routes/api/download/[id]/+server.ts:27`
+**Confidence:** medium
+
+Each download reads the file from disk with no caching. For popular books, this hits disk repeatedly. Not a blocker but wasteful under load.
+
+**Remediation:** Add `Cache-Control` or `ETag` headers, or serve static files via nginx/Caddy in production.
+
+---
+
+### 🟡 `console.log` in production hot path
+
+**Severity:** medium
+**Files:** `src/lib/server/discovery/isbndb.ts:249,255`
+**Confidence:** high
+
+The ISBNdb search function logs every API call:
+```
+console.log(`[isbndb] GET ${urlStr}`);
+console.log(`[isbndb] search "${query}" → ...`);
+```
+
+These should be `console.debug` or removed before deploying to production to avoid log noise.
+
+**Remediation:** Remove or downgrade to `console.debug`:
+```typescript
+if (process.env.NODE_ENV !== 'production') console.log(...)
+```
+
+---
+
+### 🟢 ClamAV dependency
+
+**Severity:** low
+**Files:** `src/lib/server/upload/virus-scan.ts`
+**Confidence:** medium
+
+The virus scanner requires a running ClamAV daemon (`CLAMAV_HOST=localhost:3310`). If ClamAV isn't running in the Docker container, all file processing (upload + discovery download) will skip the scan (now handled gracefully after the recent fix). The `docker-compose.yml` should include a `clamav` service.
+
+**Remediation:** Add ClamAV to `docker-compose.yml` or document the dependency.
+
+---
+
+### 🟢 `docker-compose.yml` missing from audit scope
+
+**Severity:** low
+**Files:** `docker-compose.yml`
+**Confidence:** low
+
+The project has `docker-compose.yml` but it wasn't reviewed in this audit. Ensure it includes Redis (for BullMQ), PostgreSQL, and optionally ClamAV.
+
+---
+
+## Remediation Priority
+
+1. **Fix error guard in hooks** — one-liner, prevents cascading 500s on DB blips
+2. **Stream file downloads** — the memory issue will surface under real load
+3. **Clean up discover page dead code** — ~100 lines of dead branches; low risk, just messy
+4. **Remove production console.log** — log noise in isbndb.ts
+5. **Add server-side caching or nginx** — optional, for production scale
+6. **Ensure ClamAV + Redis + Postgres in docker-compose** — dependency check
+
+## File-by-File Breakdown
+
+| File | Issues | Max Severity |
+|------|--------|--------------|
+| `src/hooks.server.ts` | 1 | high |
+| `src/routes/api/download/[id]/+server.ts` | 2 | high |
+| `src/routes/discover/+page.svelte` | 1 | medium |
+| `src/lib/server/discovery/isbndb.ts` | 1 | medium |
+| `src/lib/server/upload/virus-scan.ts` | 1 | low |
+
+---
+
+*Generated by code-review skill v3.0.0*

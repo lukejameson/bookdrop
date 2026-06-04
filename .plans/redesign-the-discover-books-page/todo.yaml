@@ -1,0 +1,68 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T13:05:00Z
+
+goal: >
+  Redesign the Discover Books page: make cards smaller so 6 fit per row with a
+  wrapping grid, add a reusable BookCardSkeleton component, sort books without
+  covers to the bottom client-side, and fix cover/title mismatches in the
+  DiscoveryBookModal.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: BookCardSkeleton Component
+    status: done
+    items:
+      - done: true
+        action: Create src/lib/components/BookCardSkeleton.svelte with pulse skeleton UI matching the card layout
+      - done: true
+        action: Accept props for variant (compact/standard) and count
+
+  - phase: 2
+    name: Compact Wrapping Grid Layout
+    status: done
+    items:
+      - done: true
+        action: Shrink card sizes (compact w-28 for carousels, standard grid for search results)
+      - done: true
+        action: Change search results grid to wrapping grid supporting 6 per row on large screens
+      - done: true
+        action: Replace inline pulse skeletons in recommendations/popular with BookCardSkeleton
+      - done: true
+        action: Add BookCardSkeleton skeletons to search results grid while searching
+
+  - phase: 3
+    name: Client-Side Cover Sorting
+    status: done
+    items:
+      - done: true
+        action: Derive a sortedBooks array that moves books without coverUrl to the bottom
+      - done: true
+        action: Apply sorting to searchResults, recommendations, and popular arrays
+
+  - phase: 4
+    name: Fix Cover/Title Mismatch in Modal
+    status: done
+    items:
+      - done: true
+        action: Ensure DiscoveryBookModal uses the correct edition cover when switching editions
+      - done: true
+        action: Verify the edition switcher passes the right coverUrl to CoverImage
+
+  - phase: 5
+    name: Build & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check and npm run build
+      - done: true
+        action: Confirm no TypeScript errors
+
+notes:
+  - Keep existing horizontal-scroll carousels for Recommendations and Popular
+  - Skeleton count should match expected result count (8 for carousels, 18 for grid)
+  - Sorting is client-side only; books without covers stay in results but at the bottom
+  - The cover mismatch fix is in the modal edition-switcher logic
+
+discovered: []

@@ -20,3 +20,24 @@ export interface MetadataEnrichData {
 	bookId: string;
 }
 
+export interface ScanDirectoryData {
+	directory?: string;
+}
+
+export interface ProcessScanData {
+	bookId: string;
+	filePath: string;
+	originalFilename: string;
+}
+
+export interface DiscoveryDownloadData {
+	queueId: string;
+	isbn: string;
+	md5: string;
+	title: string;
+	author?: string;
+	coverUrl?: string;
+	description?: string;
+	selectedFormat?: string;
+}
+

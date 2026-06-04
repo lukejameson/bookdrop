@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan — BookDrop Rebrand</title>
+<style>
+  :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+          --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
+          --amber: #d97706; --red: #dc2626; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px;
+           border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #f1f5f9; color: #64748b; }
+  .badge-active  { background: #dbeafe; color: #2563eb; }
+  .badge-done    { background: #dcfce7; color: #16a34a; }
+  .goal { background: #ecfeff; border-left: 4px solid var(--cyan); padding: 1rem 1.25rem;
+          border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 2rem; font-size: 1.02rem; line-height: 1.5; }
+  .phase { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+           padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .phase h2 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .task-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.95rem; }
+  .task-row input[type="checkbox"] { accent-color: var(--cyan); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .task-row.done label { text-decoration: line-through; color: var(--muted); }
+  .notes-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius);
+               padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--amber); }
+  .notes-box ul { list-style: disc; margin-left: 1.25rem; font-size: 0.9rem; color: #78350f; }
+  .discovered-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius);
+                    padding: 1rem 1.25rem; margin-top: 1rem; }
+  .discovered-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--red); }
+  .discovered-box .task-row label { color: #991b1b; }
+  .empty-state { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 0.25rem 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>&#x1F4CB; Plan — BookDrop Rebrand</h1>
+  <!-- STATUS: pending -->
+  <p class="meta">Generated: 2026-05-22 &middot; Status: <span class="badge badge-done">complete</span></p>
+</header>
+
+<!-- GOAL -->
+<div class="goal">Rebrand BookDrop's user-facing copy, UI labels, and frontend state from an "upload portal" framing to a "book discovery and library platform" framing, while preserving all functional upload/download/import code.</div>
+
+<!-- PHASES -->
+<!-- PHASE: 1 (status: done) -->
+<div class="phase">
+  <h2>Phase 1: App Identity — Meta Tags &amp; Manifest <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update src/app.html meta description from "personal book upload portal" to discovery/library framing</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update static/manifest.json description from "Personal book upload portal"</label></div>
+</div>
+
+<!-- PHASE: 2 (status: done) -->
+<div class="phase">
+  <h2>Phase 2: UI Labels &amp; Empty State Copy <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>QuickFunctions.svelte — rename "Upload" button label to "Add Book"</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>BookGrid.svelte — update default emptyMessage to discovery/library framing</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>UploadZone.svelte — update drop-zone copy to neutral "add books" language</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>library/+page.svelte — update empty state messages (filtered and unfiltered)</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>+page.svelte (home) — update "My Library" empty message to emphasize discovery/download</label></div>
+</div>
+
+<!-- PHASE: 3 (status: done) -->
+<div class="phase">
+  <h2>Phase 3: Frontend State Variable Renames <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>library/+page.svelte — rename uploading → adding, uploadStatus → addStatus</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>+page.svelte (home) — rename uploadStatus → addStatus, handleUpload → handleAddBook</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>QuickFunctions.svelte — rename onUpload prop → onAddBook</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>UploadZone.svelte — rename onUpload prop → onAddBook</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Propagate all renamed props and handlers across parent/child references</label></div>
+</div>
+
+<!-- PHASE: 4 (status: done) -->
+<div class="phase">
+  <h2>Phase 4: Backend Copy &amp; Comments <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>isbndb.ts — existing header already discovery-focused; no changes needed</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>worker.ts — only inline reference is queue job name comment, which stays as-is</label></div>
+</div>
+
+<!-- PHASE: 5 (status: done) -->
+<div class="phase">
+  <h2>Phase 5: Build &amp; Verify <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run check for TypeScript/Svelte type validation</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run build and fix any errors</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Do a final grep sweep for any remaining "upload portal" or "book upload" user-facing strings</label></div>
+</div>
+
+<!-- NOTES -->
+<div class="notes-box">
+  <h3>&#x1F4DD; Notes</h3>
+  <ul>
+    <li>Upload functionality is NOT being removed — only the branding/messaging around it.</li>
+    <li>DB columns (uploadedAt, source enum values, etc.) and API routes (/api/upload) stay as-is.</li>
+    <li>Queue job names (process-upload) and module paths ($lib/server/upload/) stay as-is.</li>
+    <li>The app name "BookDrop" itself is preserved.</li>
+    <li>Variable renames in Svelte components are non-breaking since they're local state/props.</li>
+  </ul>
+</div>
+
+<!-- DISCOVERED (hidden if empty) -->
+<!-- No discovered tasks yet -->
+
+</body>
+</html>

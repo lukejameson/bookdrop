@@ -22,10 +22,13 @@ self.addEventListener('activate', (event: ExtendableEvent) => {
 self.addEventListener('fetch', (event: FetchEvent) => {
 	if (event.request.method !== 'GET') return;
 
+	const url = new URL(event.request.url);
+
+	// Only cache requests to our own origin — let external images, APIs, etc. pass through
+	if (url.origin !== self.location.origin) return;
+
 	event.respondWith(
 		caches.open(CACHE).then(async (cache) => {
-			const url = new URL(event.request.url);
-
 			if (ASSETS.includes(url.pathname)) {
 				const cached = await cache.match(event.request);
 				if (cached) return cached;

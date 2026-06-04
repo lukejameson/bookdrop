@@ -16,8 +16,8 @@
     "@sveltejs/adapter-node": "^5.2.0",
     "@sveltejs/kit": "^2.5.0",
     "@sveltejs/vite-plugin-svelte": "^4.0.0",
-    "@types/pg": "^8.11.0",
     "@types/pdf-parse": "^1.1.0",
+    "@types/pg": "^8.11.0",
     "@types/xml2js": "^0.4.0",
     "autoprefixer": "^10.4.0",
     "postcss": "^8.4.0",
@@ -30,7 +30,6 @@
   "dependencies": {
     "@trpc/client": "^10.45.0",
     "@trpc/server": "^10.45.0",
-    "pg": "^8.12.0",
     "bullmq": "^5.8.0",
     "cheerio": "^1.2.0",
     "drizzle-kit": "^0.22.0",
@@ -39,6 +38,8 @@
     "ioredis": "^5.4.0",
     "jszip": "^3.10.0",
     "pdf-parse": "^1.1.1",
+    "pg": "^8.12.0",
+    "sharp": "^0.34.5",
     "socks-proxy-agent": "^10.0.0",
     "xml2js": "^0.6.0",
     "zod": "^3.23.0"

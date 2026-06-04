@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan — BookDrop Discovery Engine</title>
+<style>
+  :root { --bg: #f8f9fa; --card: #fff; --text: #1a1a2e; --muted: #6b7280;
+          --border: #e5e7eb; --cyan: #0891b2; --green: #16a34a; --blue: #2563eb;
+          --amber: #d97706; --red: #dc2626; --radius: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg);
+         color: var(--text); max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem; }
+  header { margin-bottom: 2rem; }
+  h1 { font-size: 1.8rem; display: flex; align-items: center; gap: 0.5rem; }
+  .meta { color: var(--muted); font-size: 0.85rem; margin-top: 0.25rem; }
+  .badge { display: inline-block; font-size: 0.7rem; font-weight: 600; padding: 2px 10px;
+           border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-pending { background: #f1f5f9; color: #64748b; }
+  .badge-active  { background: #dbeafe; color: #2563eb; }
+  .badge-done    { background: #dcfce7; color: #16a34a; }
+  .goal { background: #ecfeff; border-left: 4px solid var(--cyan); padding: 1rem 1.25rem;
+          border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 2rem; font-size: 1.02rem; line-height: 1.5; }
+  .phase { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+           padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .phase h2 { font-size: 1.05rem; display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .task-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0; font-size: 0.95rem; }
+  .task-row input[type="checkbox"] { accent-color: var(--cyan); width: 1rem; height: 1rem; flex-shrink: 0; }
+  .task-row.done label { text-decoration: line-through; color: var(--muted); }
+  .notes-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--radius);
+               padding: 1rem 1.25rem; margin-top: 1.5rem; }
+  .notes-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--amber); }
+  .notes-box ul { list-style: disc; margin-left: 1.25rem; font-size: 0.9rem; color: #78350f; }
+  .discovered-box { background: #fef2f2; border: 1px solid #fca5a5; border-radius: var(--radius);
+                    padding: 1rem 1.25rem; margin-top: 1rem; }
+  .discovered-box h3 { font-size: 0.95rem; margin-bottom: 0.4rem; color: var(--red); }
+  .discovered-box .task-row label { color: #991b1b; }
+  .empty-state { color: var(--muted); font-style: italic; font-size: 0.85rem; padding: 0.25rem 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>&#x1F4CB; Plan — BookDrop Discovery Engine</h1>
+  <!-- STATUS: complete -->
+  <p class="meta">Generated: 2026-05-22 &middot; Status: <span class="badge badge-done">complete</span></p>
+</header>
+
+<!-- GOAL -->
+<div class="goal">Update BookDrop's discovery engine to only recommend English books and prefer the most popular physical edition (hardcover &gt; paperback &gt; mass market &gt; ebook &gt; kindle), with ISBNdb as the primary source and OpenLibrary used only for enrichment.</div>
+
+<!-- PHASES -->
+<!-- PHASE: 1 (status: done) -->
+<div class="phase">
+  <h2>Phase 1: Add Binding Priority Scoring <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Add scoreBinding() function to openlibrary.ts with hardcover &gt; paperback &gt; mass market &gt; ebook &gt; kindle priority</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update scoreEdition() in openlibrary.ts to incorporate binding score</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update deduplicateBooks() in openlibrary.ts to use binding preference when selecting best edition</label></div>
+</div>
+
+<!-- PHASE: 2 (status: done) -->
+<div class="phase">
+  <h2>Phase 2: Update Recommendation Engine <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update recommendations.ts to use binding score when deduplicating across all strategies</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Change series continuation strategy (C) to find ISBNs via OpenLibrary then fetch actual data from ISBNdb</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Ensure English-only filter is strictly applied to all recommendation results before returning</label></div>
+</div>
+
+<!-- PHASE: 3 (status: done) -->
+<div class="phase">
+  <h2>Phase 3: Update Discovery TRPC Router <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Update discovery.search to apply binding-based deduplication and strict English filtering on all results</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Replace getPopular (OpenLibrary trending) with ISBNdb primary search, fallback to OpenLibrary with post-filtering</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Replace getGenreRecommendations (OpenLibrary subject search) with ISBNdb browseSubject</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Ensure browseAuthor, browseSubject, browsePublisher all apply binding preference when deduplicating</label></div>
+</div>
+
+<!-- PHASE: 4 (status: done) -->
+<div class="phase">
+  <h2>Phase 4: Build &amp; Verify <span class="badge badge-done">done</span></h2>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run check for TypeScript/Svelte type validation</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Run npm run build and fix any errors</label></div>
+  <div class="task-row done"><input type="checkbox" checked disabled><label>Verify no OpenLibrary results leak through without English/binding filtering</label></div>
+</div>
+
+<!-- NOTES -->
+<div class="notes-box">
+  <h3>&#x1F4DD; Notes</h3>
+  <ul>
+    <li>Binding priority order: Hardcover &gt; Paperback &gt; Mass Market Paperback &gt; eBook &gt; Kindle &gt; Audiobook &gt; everything else.</li>
+    <li>ISBNdb already returns binding info; OpenLibrary often does not. When binding is unknown, the book ranks below known physical editions but above nothing.</li>
+    <li>English filter: language must be 'eng' or start with 'en' (case-insensitive). This is already partially applied but needs to be strict everywhere.</li>
+    <li>OpenLibrary remains useful for: series position detection, ratings, and cover enrichment — but never as the primary result source.</li>
+    <li>The deduplication logic (groupKey by normalized title + author) must prefer the edition with highest binding score, not just highest edition score.</li>
+  </ul>
+</div>
+
+<!-- DISCOVERED (hidden if empty) -->
+<!-- No discovered tasks yet -->
+
+</body>
+</html>

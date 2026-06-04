@@ -1,0 +1,93 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-25T00:00:00Z
+
+goal: >
+  Convert both Z-Library (~59M English) and Google Books (~55M English)
+  metadata to Parquet files queryable via DuckDB at /mnt/ssd/books/.
+
+why_how: >
+  The raw datasets are zstd-compressed JSONL totalling 32 GB. They need to
+  stay compressed on disk but be instantly queryable for the book
+  recommendation system. Parquet with zstd per-column compression achieves
+  this — DuckDB queries Parquet directly with no import step. The
+  enrichment (page counts, dates from gbooks) happens at query time via
+  ISBN JOIN, keeping datasets independent and avoiding duplication.
+
+expected: >
+  Two Parquet files at /mnt/ssd/books/zlib_en.parquet (~10 GB) and
+  /mnt/ssd/books/gbooks_en.parquet (~3 GB). A DuckDB CLI or TypeScript
+  query layer on top that can look up books by ISBN, filter by field
+  presence, and join the two datasets. The existing Rust tool gains
+  Parquet writing capability and a gbooks-specific filtering mode.
+
+status: complete          # pending | in_progress | complete
+
+tasks:
+  - phase: 1
+    name: Parquet Writing in Rust Tool
+    status: done
+    items:
+      - done: true
+        action: Add parquet + arrow crates to Cargo.toml
+      - done: true
+        action: Add gbooks schema support to zstd-jsonl-filter (--schema flag)
+      - done: true
+        action: Implement streaming Parquet writer (RowGroupWriter, batch flush)
+      - done: true
+        action: Test with small sample output from both datasets
+
+  - phase: 2
+    name: Convert Z-Library → English Parquet
+    status: done
+    items:
+      - done: true
+        action: Run filter tool: English only, all fields, output Parquet to /mnt/ssd/books/zlib_en.parquet
+      - done: true
+        action: Verify row count (58.9M) and file size (6.9 GB)
+      - done: true
+        action: Validate schema — all 19 zlib fields present and typed correctly
+
+  - phase: 3
+    name: Convert Google Books → English Parquet
+    status: done
+    items:
+      - done: true
+        action: Run filter tool: English (en), all fields, output Parquet to /mnt/ssd/books/gbooks_en.parquet
+      - done: true
+        action: Verify row count (54.7M) and file size (3.5 GB)
+      - done: true
+        action: Validate schema — all 10 gbooks fields present and typed correctly
+
+  - phase: 4
+    name: DuckDB Query Layer
+    status: done
+    items:
+      - done: true
+        action: Install DuckDB CLI and test direct Parquet queries
+      - done: true
+        action: Create query script that joins zlib+gbooks on ISBN for enriched lookups
+      - done: true
+        action: Benchmark: ISBN lookup, author search, description-based filter
+      - done: true
+        action: Add DuckDB as npm dependency for TypeScript query layer
+
+  - phase: 5
+    name: Verification & Documentation
+    status: done
+    items:
+      - done: true
+        action: Run full pass: recount rows in both Parquet files to match earlier stats
+      - done: true
+        action: Log final disk sizes of all files under /mnt/ssd/books/
+      - done: true
+        action: Update analysis/zlib-metadata-findings.yaml with final file sizes + query examples
+      - done: true
+        action: Verify ISBN join rate between zlib and gbooks (expect ~42M matches)
+
+notes:
+  - "zstd compression level 3 is fast and yields good ratios for Parquet"
+  - "Stream batch size of 100K rows for Parquet to balance memory and I/O"
+  - "Only 88% of zlib English records have ISBNs; 12% won't join with gbooks"
+  - "DuckDB handles Parquet natively with read_parquet() — no CREATE TABLE needed"
+
+discovered: []

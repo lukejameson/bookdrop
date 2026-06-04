@@ -27,11 +27,12 @@ COPY --from=builder /app/drizzle.config.ts ./drizzle.config.ts
 COPY --from=builder /app/docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x docker-entrypoint.sh
 
-RUN mkdir -p /data/books
+RUN mkdir -p /data/books /data/covers
 
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV BOOKS_DIR=/data/books
+ENV COVERS_CACHE_DIR=/data/covers
 
 EXPOSE 3000
 

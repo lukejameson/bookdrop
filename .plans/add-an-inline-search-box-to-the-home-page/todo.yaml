@@ -1,0 +1,53 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T12:45:00Z
+
+goal: >
+  Add an inline search box to the home page QuickFunctions that animates open
+  when Search is tapped, then navigates to /discover with the query to search
+  for new books.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: QuickFunctions Search Input
+    status: done
+    items:
+      - done: true
+        action: Add a togglable search input below the QuickFunctions buttons with expand animation
+      - done: true
+        action: Emit a custom event/callback when user submits the search query
+
+  - phase: 2
+    name: Home Page Wiring
+    status: done
+    items:
+      - done: true
+        action: Capture search query in +page.svelte and navigate to /discover?q=<query>
+
+  - phase: 3
+    name: Discover Page Query Param Support
+    status: done
+    items:
+      - done: true
+        action: Read ?q= query param on mount in discover/+page.svelte
+      - done: true
+        action: Pre-fill the search box and auto-trigger search when query param is present
+
+  - phase: 4
+    name: Polish & Verify
+    status: done
+    items:
+      - done: true
+        action: Ensure mobile-friendly sizing and keyboard UX (Enter to submit)
+      - done: true
+        action: Run build and check for TypeScript errors
+
+notes:
+  - Keep the QuickFunctions 4-button grid layout unchanged; search input appears below it
+  - Use CSS transition for height/opacity animation on the search input
+  - Focus the input automatically when it opens so the keyboard appears on mobile
+  - The discover page already has handleSearch(); we just need to trigger it with the query param
+  - Preserve existing QuickFunctions props interface; add an optional onSearchSubmit callback
+
+discovered: []

@@ -1,0 +1,108 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-22T12:35:00Z
+
+goal: >
+  Build an LLM-driven curation layer for the discover page that feeds
+  rule-based candidate books to an OpenRouter model, returns a ranked
+  curated list with explanations, caches results in Postgres per section
+  type, and exposes per-section refresh buttons so users can regenerate
+  on demand. Support user-selectable models via OpenRouter's model list.
+
+why_how: >
+  The current recommendations are purely rule-based (author/subject overlap)
+  and cannot reason thematically or cross-genre. By feeding candidate
+  metadata to a cheap LLM (Haiku, GPT-4o-mini, or any OpenRouter model),
+  we get intelligent curation with "why" explanations at very low cost.
+  Results are cached in a Postgres table per section type and invalidated
+  only when the user clicks refresh, keeping latency fast on repeat views.
+  A user-facing model selector fetches the live OpenRouter model list and
+  stores the preference per session.
+
+expected: >
+  Each discovery carousel (Top Authors, Genres, Series, Publishers) can
+  optionally route through LLM curation. A cached curated list is served
+  from Postgres on subsequent loads. A refresh icon on each section
+  regenerates that section only. Users can pick any available OpenRouter
+  model from a dropdown. All data flows through tRPC endpoints, type-safe
+  end-to-end. Build and type-check pass cleanly.
+
+status: in_progress
+
+tasks:
+  - phase: 1
+    name: Infrastructure — Schema, Env, OpenRouter Client
+    status: done
+    items:
+      - done: true
+        action: Add OPENROUTER_API_KEY to .env and validation
+      - done: true
+        action: Add llmRecommendations table to schema (type, model, seed, data JSON, createdAt, expiresAt)
+      - done: true
+        action: Create drizzle migration for new table
+      - done: true
+        action: Create src/lib/server/discovery/openrouter.ts client (fetch models, send completion, parse JSON)
+      - done: true
+        action: Create src/lib/server/discovery/openrouter-models.ts (cached model list fetcher)
+
+  - phase: 2
+    name: Core Curation Engine
+    status: done
+    items:
+      - done: true
+        action: Create src/lib/server/discovery/llm-curator.ts (build prompt from candidates + library stats, call OpenRouter, parse ranked list)
+      - done: true
+        action: Add cache read/write helpers in llm-curator.ts (hit Postgres first, miss → call LLM → store)
+      - done: true
+        action: Define LLM output schema (zod) for ranked books with reason field
+      - done: true
+        action: Add fallback to rule-based results if LLM call fails or returns invalid JSON
+
+  - phase: 3
+    name: Backend — tRPC Endpoints
+    status: done
+    items:
+      - done: true
+        action: Add discovery.getModels endpoint (returns cached OpenRouter model list)
+      - done: true
+        action: Add discovery.getCuratedRecommendations endpoint (type, model?, seed?, useCache?)
+      - done: true
+        action: Add discovery.refreshCuratedSection endpoint (type, model?) — invalidate + regenerate
+      - done: true
+        action: Wire llm-curator into existing getUserTopAuthorBooks, getUserTopSubjectBooks, etc. behind a useLlm flag
+
+  - phase: 4
+    name: Frontend — Model Selector & Refresh UI
+    status: done
+    items:
+      - done: true
+        action: Create ModelSelector.svelte dropdown (fetches models, stores selection in localStorage)
+      - done: true
+        action: Update DiscoverySection.svelte with refresh button, loading state, and "why" tooltip
+      - done: true
+        action: Update discover/+page.svelte to load curated sections with per-section refresh
+      - done: true
+        action: Add section header that shows "Curated by {model}" badge when LLM was used
+
+  - phase: 5
+    name: Polish & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check and fix any type errors
+      - done: true
+        action: Run npm run build and verify it succeeds
+      - done: true
+        action: Test OpenRouter integration with mock/stub if key not available
+      - done: true
+        action: Review error boundaries and loading states for all new UI paths
+
+notes:
+  - OpenRouter API key must never be committed; only referenced via env
+  - Model list cached for 1 hour to avoid excessive API calls
+  - LLM recommendations cached for 24 hours unless refreshed
+  - Prompt must include explicit "return ONLY valid JSON array" instruction
+  - Cheap models (Haiku, GPT-4o-mini) recommended; user can override
+  - Per-section refresh keeps UX responsive — only one carousel reloads
+  - Fallback to rule-based results on any LLM failure to prevent empty states
+
+discovered: []

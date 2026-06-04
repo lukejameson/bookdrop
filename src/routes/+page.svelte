@@ -1,97 +1,105 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { trpc } from '$lib/trpc';
-	import UploadZone from '$lib/components/UploadZone.svelte';
-	import UrlImportModal from '$lib/components/UrlImportModal.svelte';
-	import LibraryControls from '$lib/components/LibraryControls.svelte';
-	import BookGrid from '$lib/components/BookGrid.svelte';
-	import BookDetailSheet from '$lib/components/BookDetailSheet.svelte';
-	import type { InferSelectModel } from 'drizzle-orm';
-	import type { books as booksSchema } from '$lib/server/db/schema';
+	import type { DiscoveryBook } from '$lib/server/discovery/types';
 
-	let books = $state<InferSelectModel<typeof booksSchema>[]>([]);
-	let loading = $state(true);
-	let search = $state('');
-	let sort = $state('date');
-	let order = $state('desc');
-	let viewMode = $state('list');
-	let selectedBook = $state<InferSelectModel<typeof booksSchema> | null>(null);
+	import { createJobPoller } from '$lib/stores/jobPoll.svelte';
+	import UrlImportModal from '$lib/components/UrlImportModal.svelte';
+	import QuickFunctions from '$lib/components/QuickFunctions.svelte';
+	import BookCarousel from '$lib/components/BookCarousel.svelte';
+	import BookDetailSheet from '$lib/components/BookDetailSheet.svelte';
+	import DiscoveryBookModal from '$lib/components/DiscoveryBookModal.svelte';
+
+	// ── Page loading ──
+	let pageLoading = $state(true);
+
+	// ── Library books ──
+	let recentBooks = $state<any[]>([]);
+	let selectedBook = $state<any | null>(null);
 	let detailOpen = $state(false);
+
+	// ── Discovery books ──
+	let recommendations = $state<DiscoveryBook[]>([]);
+	let selectedDiscoveryBook = $state<DiscoveryBook | null>(null);
+	let discoveryModalOpen = $state(false);
+	let discoveryModalRef: DiscoveryBookModal;
+
+	// ── Genre carousels ──
+	let userSubjects = $state<{ id: string; name: string; count: number }[]>([]);
+	let genreBooks = $state<Record<string, DiscoveryBook[]>>({});
+
+	// ── Add Book / Import ──
+	const poller = createJobPoller();
 	let urlModalOpen = $state(false);
-	let uploading = $state(false);
-	let uploadStatus = $state('');
-	let jobProgress = $state(0);
 	let pendingUrl = $state('');
+	let fileInputRef: HTMLInputElement;
 
 	function isValidUrl(str: string): boolean {
-		try {
-			new URL(str);
-			return true;
-		} catch {
-			return false;
-		}
+		try { new URL(str); return true; } catch { return false; }
+	}
+
+	function handleSearchSubmit(query: string) {
+		goto(`/discover?q=${encodeURIComponent(query)}`);
 	}
 
 	function handlePaste(e: ClipboardEvent) {
 		const target = e.target as HTMLElement;
 		if (target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable) return;
 		const text = e.clipboardData?.getData('text') || '';
-		if (isValidUrl(text) && !urlModalOpen && !detailOpen) {
+		if (isValidUrl(text) && !urlModalOpen && !detailOpen && !discoveryModalOpen) {
 			e.preventDefault();
 			pendingUrl = text;
 			urlModalOpen = true;
 		}
 	}
 
-	async function loadBooks(silent = false) {
-		if (!silent) loading = true;
-		try {
-			const result = await trpc.book.list.query({ search, sort: sort as any, order: order as any, limit: 50, offset: 0 });
-			books = result.items;
-			// Refresh selectedBook if detail sheet is open so new metadata shows
-			if (selectedBook && detailOpen) {
-				const refreshed = books.find((b) => b.id === selectedBook!.id);
-				if (refreshed) selectedBook = refreshed;
+	async function fetchAllData() {
+		const seed = Math.floor(Math.random() * 1_000_000);
+
+		const [recentRes, recRes, subjRes] = await Promise.all([
+			trpc.book.listRecent.query({ limit: 20 }).catch(() => ({ items: [] })),
+			trpc.discovery.getRecommendations.query({ limit: 12, seed }).catch(() => ({ items: [] })),
+			trpc.book.listUserSubjects.query().catch(() => ({ items: [] }))
+		]);
+
+		recentBooks = recentRes.items;
+		recommendations = recRes.items;
+
+		const topSubjects = subjRes.items.slice(0, 4);
+		userSubjects = topSubjects;
+
+		if (topSubjects.length > 0) {
+			const genreResults = await Promise.all(
+				topSubjects.map((s) =>
+					trpc.discovery.getGenreRecommendations
+						.query({ subject: s.name, limit: 12 })
+						.catch(() => ({ items: [] }))
+				)
+			);
+			for (let i = 0; i < topSubjects.length; i++) {
+				genreBooks[topSubjects[i].name] = genreResults[i].items;
 			}
-		} finally {
-			if (!silent) loading = false;
 		}
 	}
 
-	async function pollJob(jobId: string) {
-		uploadStatus = 'Processing...';
-		jobProgress = 0;
-		const interval = setInterval(async () => {
-			try {
-				const res = await fetch(`/api/job/${jobId}`);
-				if (!res.ok) return;
-				const data = await res.json();
-				jobProgress = data.progress ?? 0;
-				if (data.state === 'completed') {
-					clearInterval(interval);
-					uploadStatus = '';
-					jobProgress = 0;
-					loadBooks(true);
-				} else if (data.state === 'failed') {
-					clearInterval(interval);
-					uploadStatus = 'Failed: ' + (data.failedReason || 'Unknown error');
-					jobProgress = 0;
-					setTimeout(() => uploadStatus = '', 5000);
-				}
-			} catch {
-				clearInterval(interval);
-				jobProgress = 0;
-			}
-		}, 2000);
-
-		// Auto-stop after 5 minutes
-		setTimeout(() => { clearInterval(interval); jobProgress = 0; }, 300_000);
+	async function loadInitial() {
+		pageLoading = true;
+		await fetchAllData();
+		pageLoading = false;
 	}
 
-	async function handleUpload(fileList: FileList) {
+	async function refreshSilently() {
+		await fetchAllData();
+	}
+
+	function pollJob(jobId: string) {
+		poller.start(jobId, refreshSilently);
+	}
+
+	async function handleAddBook(fileList: FileList) {
 		for (const file of fileList) {
-			uploading = true;
-			uploadStatus = `Uploading ${file.name}...`;
+			poller.state.status = `Adding ${file.name}...`;
 			const formData = new FormData();
 			formData.append('file', file);
 			try {
@@ -100,32 +108,30 @@
 				if (res.ok && data.jobId) {
 					pollJob(data.jobId);
 				} else {
-					uploadStatus = `Failed to upload ${file.name}`;
-					setTimeout(() => uploadStatus = '', 3000);
+					poller.state.status = `Failed to add ${file.name}`;
+					setTimeout(() => poller.reset(), 3000);
 				}
 			} catch {
-				uploadStatus = `Failed to upload ${file.name}`;
-				setTimeout(() => uploadStatus = '', 3000);
-			} finally {
-				uploading = false;
+				poller.state.status = `Failed to add ${file.name}`;
+				setTimeout(() => poller.reset(), 3000);
 			}
 		}
 	}
 
 	async function handleImportUrl(url: string) {
-		uploadStatus = 'Adding URL...';
+		poller.state.status = 'Adding URL...';
 		try {
 			const result = await trpc.book.importUrl.mutate({ url });
-			if (result.jobId) {
-				pollJob(result.jobId);
-			}
+			if (result.jobId) pollJob(result.jobId);
 		} catch (err: any) {
-			uploadStatus = err.message || 'Failed to import URL';
-			setTimeout(() => uploadStatus = '', 3000);
+			poller.state.status = err.message || 'Failed to import URL';
+			setTimeout(() => poller.reset(), 3000);
 		}
 	}
 
-	function selectBook(book: InferSelectModel<typeof booksSchema>) {
+
+
+	function selectLibraryBook(book: any) {
 		selectedBook = book;
 		detailOpen = true;
 	}
@@ -133,77 +139,114 @@
 	async function handleDelete() {
 		if (!selectedBook) return;
 		await trpc.book.delete.mutate({ id: selectedBook.id });
-		await loadBooks();
+		await refreshSilently();
 	}
 
 	async function handleRefresh() {
 		if (!selectedBook) return;
 		const result = await trpc.book.refreshMetadata.mutate({ id: selectedBook.id });
-		if (result.jobId) {
-			pollJob(result.jobId);
-		}
+		if (result.jobId) pollJob(result.jobId);
 	}
 
 	async function handleUpdate(data: { title?: string; author?: string; description?: string; isbn?: string; coverUrl?: string }) {
 		if (!selectedBook) return;
 		await trpc.book.update.mutate({ id: selectedBook.id, ...data });
-		await loadBooks();
+		await refreshSilently();
+	}
+
+	async function openDiscoveryBook(book: DiscoveryBook) {
+		selectedDiscoveryBook = book;
+		discoveryModalOpen = true;
+		await discoveryModalRef?.loadFormats();
+	}
+
+	function handleDiscoveryQueued(title: string) {
+		poller.state.status = `Queued "${title}" for download`;
+		setTimeout(() => poller.reset(), 4000);
 	}
 
 	onMount(() => {
 		window.addEventListener('paste', handlePaste);
-		loadBooks();
-		const interval = setInterval(() => loadBooks(true), 10000);
+		loadInitial();
 		return () => {
 			window.removeEventListener('paste', handlePaste);
-			clearInterval(interval);
 		};
 	});
 </script>
 
 <svelte:head>
-	<title>BookDrop — Library</title>
+	<title>BookDrop — Home</title>
 </svelte:head>
 
-<div class="space-y-4">
-	<UploadZone onUpload={handleUpload} />
+<div class="space-y-5">
+	<!-- Quick Functions -->
+	<QuickFunctions onAddBook={() => fileInputRef?.click()} onSearchSubmit={handleSearchSubmit} />
+	<input bind:this={fileInputRef} type="file" multiple accept=".pdf,.epub,.mobi,.azw3,.azw,.cbz,.cbr,.txt,.html,.rtf,.djvu,.fb2" class="hidden" onchange={(e) => {
+		const target = e.target as HTMLInputElement;
+		if (target.files?.length) handleAddBook(target.files);
+		target.value = '';
+	}} />
 
-	{#if uploadStatus}
+	<!-- Add Status -->
+	{#if poller.state.status}
 		<div class="space-y-2">
 			<div class="text-sm text-cyan-700 bg-cyan-50 border border-cyan-200 rounded-lg px-3 py-2 text-center font-medium">
-				{uploadStatus}
-				{#if jobProgress >= 0 && jobProgress < 100}
-					<span class="ml-1 text-cyan-800">{jobProgress}%</span>
+				{poller.state.status}
+				{#if poller.state.progress >= 0 && poller.state.progress < 100}
+					<span class="ml-1 text-cyan-800">{poller.state.progress}%</span>
 				{/if}
 			</div>
-			{#if jobProgress >= 0 && jobProgress < 100}
+			{#if poller.state.progress >= 0 && poller.state.progress < 100}
 				<div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
-					{#if jobProgress === 0}
+					{#if poller.state.progress === 0}
 						<div class="h-full bg-cyan-400 rounded-full animate-pulse w-1/3"></div>
 					{:else}
-						<div class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: {jobProgress}%"></div>
+						<div class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: {poller.state.progress}%"></div>
 					{/if}
 				</div>
 			{/if}
 		</div>
 	{/if}
 
-	<div class="flex gap-2">
-		<button
-			onclick={() => urlModalOpen = true}
-			class="flex-1 py-2.5 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-2"
-		>
-			<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-				<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-			</svg>
-			Import from URL
-		</button>
-	</div>
+	<!-- My Library -->
+	<BookCarousel
+		title="My Library"
+		icon="📚"
+		books={recentBooks}
+		loading={pageLoading}
+		onSelect={selectLibraryBook}
+		emptyMessage="Your library is empty. Search for books to download, or add your own."
 
-	<LibraryControls bind:search bind:sort bind:order bind:viewMode onSearch={loadBooks} />
+		seeAllHref="/library"
+		emptyActionHref="/library"
+		emptyActionLabel="Go to Library"
+	/>
 
-	<BookGrid {books} {loading} {viewMode} onSelect={selectBook} />
+	<div class="border-t border-slate-200 pt-4"></div>
+
+	<!-- Recommendations -->
+	<BookCarousel
+		title="Recommended for You"
+		icon="⭐"
+		books={recommendations.map(b => ({ id: b.key, title: b.title, author: b.author, coverUrl: b.coverUrl, filename: b.title }))}
+		loading={pageLoading}
+		onSelect={(b) => openDiscoveryBook(recommendations.find(r => r.key === b.id)!)}
+		emptyMessage="Add books to your library to get personalized recommendations."
+	/>
+
+	<!-- Genre Carousels -->
+	{#each userSubjects as subject}
+		<BookCarousel
+			title={`${subject.name} Recommendations`}
+			icon="🏷️"
+			books={(genreBooks[subject.name] || []).map(b => ({ id: b.key, title: b.title, author: b.author, coverUrl: b.coverUrl, filename: b.title }))}
+			loading={pageLoading}
+			onSelect={(b) => openDiscoveryBook((genreBooks[subject.name] || []).find(r => r.key === b.id)!)}
+			emptyMessage={`No ${subject.name} recommendations found.`}
+		/>
+	{/each}
 </div>
 
 <UrlImportModal bind:open={urlModalOpen} bind:pastedUrl={pendingUrl} onSubmit={handleImportUrl} />
 <BookDetailSheet bind:open={detailOpen} book={selectedBook} onDelete={handleDelete} onRefresh={handleRefresh} onUpdate={handleUpdate} />
+<DiscoveryBookModal bind:this={discoveryModalRef} bind:open={discoveryModalOpen} book={selectedDiscoveryBook} onQueued={handleDiscoveryQueued} />

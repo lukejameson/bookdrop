@@ -1,7 +1,7 @@
 {
   "name": "BookDrop",
   "short_name": "BookDrop",
-  "description": "Personal book upload portal",
+  "description": "Discover, download, and manage your personal book library",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8fafc",

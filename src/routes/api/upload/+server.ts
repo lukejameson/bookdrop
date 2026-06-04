@@ -17,27 +17,37 @@ export const POST: RequestHandler = async ({ request }) => {
 
 	const buffer = Buffer.from(await file.arrayBuffer());
 	const tempPath = path.join(os.tmpdir(), `${crypto.randomUUID()}.upload`);
-	await fs.writeFile(tempPath, buffer);
+	let id: string;
 
-	const id = crypto.randomUUID();
+	try {
+		await fs.writeFile(tempPath, buffer);
 
-	await db.insert(books).values({
-		id,
-		filename: file.name,
-		storedPath: '',
-		format: file.type || null,
-		size: buffer.length,
-		source: 'upload',
-		uploadedAt: new Date(),
-		metadataStatus: 'pending'
-	});
+		id = crypto.randomUUID();
 
-	const job = await bookQueue.add('process-upload', {
-		bookId: id,
-		tempPath,
-		originalFilename: file.name,
-		source: 'upload'
-	});
+		await db.insert(books).values({
+			id,
+			filename: file.name,
+			storedPath: '',
+			format: file.type || null,
+			size: buffer.length,
+			source: 'upload',
+			uploadedAt: new Date(),
+			metadataStatus: 'pending'
+		});
+	} catch (err) {
+		await fs.unlink(tempPath).catch(() => {});
+		throw error(500, 'Failed to process upload');
+	}
 
-	return json({ id, jobId: job.id });
+	try {
+		const job = await bookQueue.add('process-upload', {
+			bookId: id,
+			tempPath,
+			originalFilename: file.name,
+			source: 'upload'
+		});
+		return json({ id, jobId: job.id });
+	} catch (err) {
+		throw error(500, 'Failed to queue upload for processing');
+	}
 };

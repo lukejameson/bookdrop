@@ -1,0 +1,67 @@
+# todo.yaml — single source of truth for LLM
+# Updated: 2026-05-21T21:00:00Z
+
+goal: >
+  Revert discovery search to OpenLibrary as primary (better bibliographic
+  results), use Google Books as enrichment layer for covers/ratings/descriptions
+  via ISBN, and keep all caching infrastructure.
+
+status: complete
+
+tasks:
+  - phase: 1
+    name: Revert Search to OpenLibrary Primary
+    status: done
+    items:
+      - done: true
+        action: Update router.ts to import searchBooks and getTrendingBooks from openlibrary.ts
+      - done: true
+        action: Update recommendations.ts to import searchBooks from openlibrary.ts
+      - done: true
+        action: Verify discovery endpoints return OpenLibrary-quality results
+
+  - phase: 2
+    name: Google Books Enrichment Layer
+    status: done
+    items:
+      - done: true
+        action: Add enrichBooksWithGoogleData() to googlebooks.ts that queries by ISBN
+      - done: true
+        action: Cache enrichment lookups in Redis (TTL 30 days) to avoid repeated ISBN calls
+      - done: true
+        action: Merge Google Books covers/ratings/descriptions into OpenLibrary results
+      - done: true
+        action: Keep cover caching (download + webp conversion) for enriched URLs
+
+  - phase: 3
+    name: Quota-Aware Enrichment
+    status: done
+    items:
+      - done: true
+        action: Only enrich results that have ISBNs (skip books without ISBN)
+      - done: true
+        action: Limit enrichment to top 8 ISBN-bearing books per query
+      - done: true
+        action: Skip enrichment if Google Books quota is near exhaustion
+      - done: true
+        action: Keep silent fallback — if enrichment fails, return raw OpenLibrary results
+
+  - phase: 4
+    name: Build & Verify
+    status: done
+    items:
+      - done: true
+        action: Run npm run check and fix any TypeScript errors
+      - done: true
+        action: Run npm run build and confirm success
+      - done: true
+        action: Verify search returns clean bibliographic results (test author query)
+
+notes:
+  - OpenLibrary search is superior for bibliographic discovery (author/title/subject).
+  - Google Books excels at rich metadata (covers, ratings, descriptions) when queried by ISBN.
+  - The hybrid approach: search with OpenLibrary → enrich ISBN-matched results with Google Books.
+  - This minimizes Google Books API usage while maximizing result quality.
+  - All existing caching (Redis query cache, cover webp cache) stays in place.
+
+discovered: []
